@@ -1,0 +1,1481 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>せいかいのない夜</title><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
+<style>
+@property --sky-a { syntax: '<color>'; inherits: true; initial-value: #10173a; }
+@property --sky-b { syntax: '<color>'; inherits: true; initial-value: #2b3b78; }
+
+/* Layout concept: one phone column. A window onto the night sits on top and its sky
+   moves from evening to morning as the story advances; story cards sit below on solid navy.
+   Single dark look on purpose: the whole story happens during a blackout. */
+:root {
+  --ground: #0e1331;
+  --surface: #18204a;
+  --surface-2: #222c5f;
+  --line: #34418a;
+  --fg: #eef1ff;
+  --fg-muted: #b3bce8;
+  --accent: #ffc857;
+  --accent-ink: #1d1633;
+  --give: #a9bbff;
+  --warn: #ff9f6b;
+
+  --font-display: "Dela Gothic One", "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  --font-body: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+
+  /* window / scene tokens (night defaults) */
+  --sky-a: #10173a;
+  --sky-b: #2b3b78;
+  --star: #dfe6ff;
+  --moon: #f3efd2;
+  --sun: #ffd78a;
+  --stars: 1;
+  --moon-o: 1;
+  --sun-o: 0;
+  --sun-y: 0px;
+  --glow-o: 0;
+  --hill-far: #1b2552;
+  --hill-near: #121a3d;
+  --road: #1b2350;
+  --house: #161d46;
+  --house-roof: #0f1538;
+  --house-door: #0c1130;
+  --win-house: #27316a;
+  --win-gym: #ffc857;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  overflow-x: clip;
+  background: var(--ground);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.9;
+  line-break: strict;
+  -webkit-text-size-adjust: 100%;
+}
+button, input { font: inherit; color: inherit; }
+h1, h2, h3, p { margin: 0; }
+
+/* furigana (5年生以上の漢字をふくむことばにだけ付く) */
+ruby { ruby-align: center; ruby-position: over; }
+rt {
+  font-family: var(--font-body);
+  font-size: max(.54em, 9px);
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.wrap { max-width: 560px; margin-inline: auto; padding-inline: 16px; padding-block: 16px 40px; overflow-wrap: anywhere; overflow-x: clip; }
+button { white-space: normal; min-width: 0; max-width: 100%; }
+.stage > *, .rest > *, .sec > *, .grid > *, .opts > * { min-width: 0; }
+
+/* ---------- window onto the night ---------- */
+.view {
+  position: relative;
+  aspect-ratio: 360 / 150;
+  max-width: 100%;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 2px solid var(--line);
+  background: linear-gradient(var(--sky-a), var(--sky-b));
+  transition: --sky-a .9s ease, --sky-b .9s ease;
+}
+.view svg { display: block; width: 100%; height: 100%; }
+.view svg * { transition: fill .9s ease, opacity .9s ease; }
+.view .sun { transition: transform 1s ease, opacity .9s ease; }
+.f-star { fill: var(--star); }
+.f-moon { fill: var(--moon); }
+.f-sun { fill: var(--sun); }
+.f-hfar { fill: var(--hill-far); }
+.f-hnear { fill: var(--hill-near); }
+.f-road { fill: var(--road); }
+.f-house { fill: var(--house); }
+.f-roof { fill: var(--house-roof); }
+.f-door { fill: var(--house-door); }
+.f-winh { fill: var(--win-house); }
+.f-wing { fill: var(--win-gym); }
+.obj { opacity: 0; }
+.view[data-scene="title"] .o-house, .view[data-scene="prologue"] .o-house,
+.view[data-scene="s1"] .o-house, .view[data-scene="s2"] .o-house { opacity: 1; }
+.view[data-scene="s3"] .o-road { opacity: 1; }
+.view[data-scene="s4"] .o-gym, .view[data-scene="s5"] .o-gym, .view[data-scene="end"] .o-gym { opacity: 1; }
+
+.view[data-scene="s2"] { --glow-o: 1; }
+.view[data-scene="s3"] { --sky-a: #0d1330; --sky-b: #25346f; }
+.view[data-scene="s4"] { --sky-a: #090e26; --sky-b: #1a2554; }
+.view[data-scene="s5"] {
+  --sky-a: #34437f; --sky-b: #eaa982; --stars: .12; --moon-o: .25; --sun-o: 1;
+  --hill-far: #46508a; --hill-near: #262f60; --house: #2a3567; --house-roof: #1f284f; --house-door: #181f44; --win-gym: #ffe1a0;
+}
+.view[data-scene="end"] {
+  --sky-a: #6ea5dc; --sky-b: #f6e2b6; --stars: 0; --moon-o: 0; --sun-o: 1; --sun-y: -34px;
+  --hill-far: #6a8fc0; --hill-near: #41659a; --house: #3a5a8e; --house-roof: #2f4b7a; --house-door: #243c66; --win-gym: #ffe9b8;
+}
+
+.time {
+  position: absolute; left: 12px; bottom: 12px;
+  padding: 3px 12px 4px; border-radius: 999px;
+  background: rgba(9, 13, 36, .78); color: var(--accent);
+  font-size: 14px; font-weight: 700; line-height: 1.4; letter-spacing: .04em;
+  font-variant-numeric: tabular-nums;
+}
+.skip {
+  position: absolute; top: 10px; right: 10px;
+  padding: 2px 10px 3px; border-radius: 999px;
+  background: rgba(9, 13, 36, .74); color: var(--fg);
+  font-size: 12px; font-weight: 700; line-height: 1.9;
+  opacity: 0; pointer-events: none; transition: opacity .2s ease;
+}
+.view.typing .skip { opacity: .92; }
+
+/* ---------- stage ---------- */
+.stage { display: grid; gap: 18px; margin-top: 22px; }
+.stage.enter { animation: enter .35s ease both; }
+@keyframes enter { from { opacity: .35; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* 少しずつ表示 */
+.tp { opacity: 0; visibility: hidden; }
+.th { visibility: hidden; }
+.tp:not(.on) rt { visibility: hidden; }
+.tp.on { opacity: 1; visibility: visible; transition: opacity .14s ease; }
+.tp.on rt { visibility: visible; }
+.hold { visibility: hidden; opacity: 0; }
+[data-after] { transition: opacity .4s ease; }
+
+.kicker { font-size: 13px; font-weight: 700; letter-spacing: .1em; color: var(--accent); }
+h1 {
+  font-family: var(--font-display); font-weight: 400;
+  font-size: clamp(34px, 10vw, 46px); line-height: 1.5; text-wrap: balance;
+}
+h2 { font-size: 24px; line-height: 1.6; font-weight: 700; text-wrap: balance; }
+h3 { font-size: 18px; line-height: 1.7; font-weight: 700; }
+[data-focus]:focus { outline: none; }
+.lead { font-size: 18px; line-height: 2; }
+.story { display: grid; gap: 12px; }
+.story p { font-size: 18px; line-height: 2.05; }
+.story .note { padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+.small { font-size: 14px; line-height: 1.95; color: var(--fg-muted); }
+.carry { font-size: 14px; color: var(--fg-muted); font-weight: 500; line-height: 1.9; }
+.carry b { color: var(--accent); font-weight: 700; }
+
+.field { display: grid; gap: 6px; }
+.field label { font-size: 14px; font-weight: 700; color: var(--fg-muted); line-height: 1.9; }
+.field input {
+  width: 100%; min-height: 52px; padding: 10px 14px; font-size: 17px;
+  background: var(--surface); border: 2px solid var(--line); border-radius: 14px;
+}
+.field input::placeholder { color: #7f8bc4; }
+
+.primary, .ghost {
+  display: block; width: 100%; min-height: 56px; padding: 10px 20px;
+  border-radius: 999px; font-size: 18px; font-weight: 700; cursor: pointer; text-align: center; line-height: 1.8;
+}
+.primary { background: var(--accent); color: var(--accent-ink); border: 2px solid var(--accent); }
+.primary:disabled { background: var(--surface-2); border-color: var(--surface-2); color: var(--fg-muted); cursor: not-allowed; }
+.ghost { background: transparent; border: 2px solid var(--line); color: var(--fg); }
+.ghost.mini-btn { min-height: 44px; font-size: 15px; padding-block: 6px; }
+#shake { will-change: transform; }
+.primary:active, .ghost:active { transform: scale(.985); }
+button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.field input:focus-visible { outline-offset: 1px; border-color: var(--accent); }
+
+.opts { display: grid; gap: 12px; }
+.opt {
+  display: grid; gap: 4px; width: 100%; min-height: 68px; padding: 12px 16px; text-align: left;
+  background: var(--surface); border: 2px solid var(--line); border-radius: 18px; cursor: pointer;
+  transition: border-color .15s ease, background .15s ease, transform .1s ease;
+}
+.opt .lab { font-size: 18px; font-weight: 700; line-height: 1.85; }
+.opt .det { font-size: 15px; line-height: 1.9; color: var(--fg-muted); }
+.opt:active { transform: scale(.985); border-color: var(--accent); background: var(--surface-2); }
+@media (hover: hover) { .opt:hover, .tile:hover { border-color: var(--accent); } }
+
+/* リュックの重さ */
+.meter {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 2;
+  display: grid; gap: 6px; padding: 10px 14px 12px; border-radius: 16px;
+  background: var(--surface); border: 1px solid var(--line);
+}
+.mrow { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px; font-weight: 700; line-height: 1.9; }
+.mval { color: var(--accent); font-variant-numeric: tabular-nums; font-size: 16px; }
+.meter.warn .mval { color: var(--warn); }
+.mtrack { display: block; height: 12px; border-radius: 6px; background: var(--surface-2); overflow: hidden; }
+.mfill { display: block; height: 100%; width: 0; border-radius: 6px; background: var(--accent); transition: width .25s ease, background .25s ease; }
+.meter.warn .mfill { background: var(--warn); }
+
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.tile {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+  min-height: 140px; padding: 14px; text-align: left; cursor: pointer;
+  background: var(--surface); border: 2px solid var(--line); border-radius: 18px;
+  transition: border-color .15s ease, background .15s ease, opacity .15s ease;
+}
+.tile .ic { color: var(--accent); }
+.tile .nm { font-size: 17px; font-weight: 700; line-height: 1.8; }
+.tile .sb { font-size: 13.5px; line-height: 1.85; color: var(--fg-muted); }
+.tile .wt { margin-top: auto; padding-top: 2px; font-size: 14px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1.6; }
+.tile .badge {
+  display: none; position: absolute; top: 10px; right: 10px; padding: 0 9px 1px; border-radius: 999px;
+  background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 700; line-height: 1.8;
+}
+.tile[aria-pressed="true"] { border-color: var(--accent); background: var(--surface-2); }
+.tile[aria-pressed="true"] .badge { display: block; }
+.tile.nofit:not([aria-pressed="true"]) { opacity: .42; }
+.hint { min-height: 1.9em; font-size: 15px; color: var(--fg-muted); font-weight: 500; line-height: 1.95; }
+.hint b { color: var(--accent); font-variant-numeric: tabular-nums; }
+
+/* result */
+.mini { font-size: 13px; font-weight: 700; letter-spacing: .06em; color: var(--fg-muted); line-height: 1.9; }
+.chosen { font-size: 20px; font-weight: 700; line-height: 1.85; }
+.blk { padding: 12px 16px; border-radius: 16px; border: 1px solid; display: grid; gap: 2px; }
+.blk .tag { font-size: 13px; font-weight: 700; letter-spacing: .06em; line-height: 1.9; }
+.blk p { font-size: 16.5px; line-height: 2; }
+.blk.gain { background: rgba(255, 200, 87, .10); border-color: rgba(255, 200, 87, .42); }
+.blk.gain .tag { color: var(--accent); }
+.blk.give { background: rgba(169, 187, 255, .10); border-color: rgba(169, 187, 255, .42); }
+.blk.give .tag { color: var(--give); }
+.notes { padding: 12px 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); display: grid; gap: 6px; }
+.notes p { font-size: 16px; line-height: 2; }
+.notes .mini { margin-bottom: -2px; }
+details.others { border-top: 1px solid var(--line); padding-top: 4px; }
+details.others summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--fg-muted); line-height: 1.8; }
+.other { display: grid; gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.other:last-child { border-bottom: 0; }
+.other .ol { font-weight: 700; font-size: 16px; line-height: 1.9; }
+.other p { font-size: 15px; line-height: 1.95; color: var(--fg-muted); }
+.other p b { color: var(--fg); font-weight: 700; }
+
+/* ending */
+.rest { display: grid; gap: 18px; }
+.sec { display: grid; gap: 12px; margin-top: 14px; padding-top: 22px; border-top: 1px solid var(--line); }
+.sec .lead2, .stage > .lead2 { font-size: 15px; color: var(--fg-muted); line-height: 2; }
+.path { display: grid; gap: 0; }
+.path .row { display: grid; gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.path .row:last-child { border-bottom: 0; }
+.path .k { font-size: 13px; color: var(--fg-muted); font-weight: 700; letter-spacing: .04em; line-height: 1.9; }
+.path .v { font-size: 17px; font-weight: 700; line-height: 1.9; }
+.radar { position: relative; width: 100%; max-width: 340px; margin-inline: auto; aspect-ratio: 1; }
+.radar svg { display: block; width: 100%; height: 100%; }
+.r-ring { fill: none; stroke: var(--line); stroke-width: 1; }
+.r-ring.outer { stroke: var(--fg-muted); stroke-opacity: .55; }
+.r-axis { stroke: var(--line); stroke-width: 1; }
+.r-area { fill: var(--accent); fill-opacity: .3; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
+.r-dot { fill: var(--accent); stroke: var(--ground); stroke-width: 1.5; }
+.r-label { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: baseline; gap: 4px; white-space: nowrap; font-size: 14px; font-weight: 700; line-height: 1.9; }
+.r-label b { color: var(--accent); font-variant-numeric: tabular-nums; }
+.type-name { font-family: var(--font-display); font-size: clamp(30px, 9vw, 40px); line-height: 1.6; color: var(--accent); }
+.type-catch { font-size: 17px; line-height: 2; }
+.diag { display: grid; gap: 0; }
+.drow { display: grid; gap: 2px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.drow:last-child { border-bottom: 0; }
+.dk { font-size: 13px; font-weight: 700; letter-spacing: .06em; color: var(--accent); line-height: 1.95; }
+.drow p { font-size: 15.5px; line-height: 2; }
+.drow .dnext { color: var(--fg-muted); font-size: 14.5px; }
+.sharetext { width: 100%; min-height: 130px; padding: 10px 12px; font: inherit; font-size: 14px; line-height: 1.8; background: var(--surface); color: var(--fg); border: 2px solid var(--line); border-radius: 14px; resize: vertical; }
+.ending-title { font-family: var(--font-display); font-weight: 400; font-size: clamp(28px, 8.4vw, 36px); line-height: 1.55; color: var(--accent); text-wrap: balance; }
+.card-get { display: grid; gap: 4px; padding: 12px 16px; border-radius: 16px; border: 1.5px dashed var(--accent); background: rgba(255, 200, 87, .07); }
+.cg-tag { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; letter-spacing: .06em; color: var(--accent); line-height: 1.9; }
+.pill { padding: 0 9px 1px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 11.5px; line-height: 1.9; letter-spacing: 0; }
+.pill.old { background: transparent; border: 1px solid var(--line); color: var(--fg-muted); }
+.cg-t { font-size: 17px; font-weight: 700; line-height: 1.9; }
+.cg-b { font-size: 15px; line-height: 2; color: var(--fg-muted); }
+.cards-list { display: grid; gap: 10px; }
+.prog { display: grid; gap: 6px; }
+.cardgrp { display: grid; gap: 10px; margin-top: 8px; }
+.cardrow { display: grid; gap: 2px; padding: 12px 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); }
+.cardrow.locked { opacity: .55; border-style: dashed; background: transparent; }
+.cardrow .cs { font-size: 12px; font-weight: 700; letter-spacing: .06em; color: var(--accent); line-height: 1.9; }
+.cardrow .ct { font-size: 16.5px; font-weight: 700; line-height: 1.9; }
+.cardrow .cb { font-size: 14.5px; line-height: 2; color: var(--fg-muted); }
+.clist { display: grid; gap: 0; }
+.clist .cl { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 15px; font-weight: 700; line-height: 1.9; }
+.clist .cl:last-child { border-bottom: 0; }
+.irow { display: grid; grid-template-columns: 6.4em minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); align-items: start; }
+.irow:last-child { border-bottom: 0; }
+.irow .nm { font-weight: 700; line-height: 1.9; }
+.irow .nm small { display: block; font-size: 12px; color: var(--fg-muted); font-variant-numeric: tabular-nums; line-height: 1.6; }
+.irow .nm span { display: inline-block; margin-top: 2px; padding: 0 8px 1px; border-radius: 999px; font-size: 12px; line-height: 1.9; }
+.irow .nm span.on { background: var(--accent); color: var(--accent-ink); }
+.irow .nm span.off { border: 1px solid var(--line); color: var(--fg-muted); }
+.irow p { font-size: 15.5px; line-height: 2; }
+.cmp { display: grid; gap: 6px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.cmp:last-child { border-bottom: 0; }
+.cmp .head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.chip { padding: 0 10px 1px; border-radius: 999px; font-size: 12px; font-weight: 700; line-height: 1.9; border: 1px solid var(--line); color: var(--fg-muted); }
+.chip.diff { border-color: var(--accent); color: var(--accent); }
+.crow { display: grid; grid-template-columns: 5em minmax(0, 1fr); gap: 10px; font-size: 15.5px; line-height: 2; }
+.crow .who { font-weight: 700; color: var(--accent); overflow-wrap: anywhere; }
+.qs { display: grid; gap: 0; }
+.qs p { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 16.5px; line-height: 2.05; }
+.qs p:last-child { border-bottom: 0; }
+.todos { display: grid; gap: 0; }
+.todo { display: grid; gap: 2px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.todo .why { font-size: 12.5px; font-weight: 700; letter-spacing: .02em; color: var(--accent); line-height: 1.95; }
+.todo .tt { font-size: 17px; font-weight: 700; line-height: 1.9; }
+.todo .tb { font-size: 15px; line-height: 2; color: var(--fg-muted); }
+.link { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 10px 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); color: var(--fg); text-decoration: none; font-weight: 700; line-height: 1.9; }
+.link .go { color: var(--accent); white-space: nowrap; }
+.end-title { font-family: var(--font-display); font-weight: 400; font-size: clamp(28px, 8.4vw, 38px); line-height: 1.55; text-wrap: balance; }
+.foot { margin-top: 30px; font-size: 13px; line-height: 2; color: var(--fg-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+
+<main class="wrap" id="app">
+<div id="shake">
+  <div class="view" id="view" data-scene="title">
+    <svg viewBox="0 0 360 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <radialGradient id="gl">
+          <stop offset="0" style="stop-color:var(--accent);stop-opacity:.9"/>
+          <stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/>
+        </radialGradient>
+      </defs>
+      <g style="opacity:var(--stars)">
+        <circle class="f-star" cx="30" cy="20" r="1.4"/><circle class="f-star" cx="70" cy="42" r="1"/>
+        <circle class="f-star" cx="110" cy="16" r="1.3"/><circle class="f-star" cx="150" cy="34" r="1"/>
+        <circle class="f-star" cx="200" cy="14" r="1.4"/><circle class="f-star" cx="240" cy="40" r="1"/>
+        <circle class="f-star" cx="330" cy="22" r="1.3"/><circle class="f-star" cx="346" cy="62" r="1"/>
+        <circle class="f-star" cx="20" cy="68" r="1"/><circle class="f-star" cx="262" cy="12" r="1.1"/>
+        <circle class="f-star" cx="182" cy="58" r="0.9"/><circle class="f-star" cx="58" cy="10" r="1.1"/>
+      </g>
+      <g style="opacity:var(--moon-o)">
+        <circle class="f-moon" cx="292" cy="34" r="19" style="opacity:.14"/>
+        <circle class="f-moon" cx="292" cy="34" r="11"/>
+      </g>
+      <g class="sun" style="opacity:var(--sun-o);transform:translateY(var(--sun-y))">
+        <circle class="f-sun" cx="96" cy="106" r="24" style="opacity:.2"/>
+        <circle class="f-sun" cx="96" cy="106" r="15"/>
+      </g>
+      <path class="f-hfar" d="M0 112 Q60 96 120 108 T240 104 T360 110 V150 H0Z"/>
+      <path class="f-hnear" d="M0 128 Q90 120 180 126 T360 124 V150 H0Z"/>
+
+      <g class="obj o-house">
+        <rect class="f-house" x="150" y="86" width="72" height="46"/>
+        <polygon class="f-roof" points="142,88 186,58 230,88"/>
+        <rect class="f-winh" x="166" y="98" width="22" height="20" rx="2"/>
+        <circle cx="177" cy="108" r="26" fill="url(#gl)" style="opacity:var(--glow-o)"/>
+        <rect class="f-door" x="200" y="106" width="14" height="26"/>
+      </g>
+
+      <g class="obj o-road">
+        <rect class="f-house" x="20" y="104" width="110" height="26"/>
+        <rect class="f-house" x="236" y="104" width="100" height="26"/>
+        <polygon class="f-road" points="120,150 240,150 194,108 166,108"/>
+        <path d="M180 150V142M180 134V127M180 121V115" stroke="#b3bce8" stroke-width="2" style="opacity:.45"/>
+        <rect class="f-roof" x="262" y="70" width="3" height="34"/>
+        <circle class="f-winh" cx="263.5" cy="68" r="5"/>
+      </g>
+
+      <g class="obj o-gym">
+        <path class="f-house" d="M64 92 Q180 54 296 92 V132 H64 Z"/>
+        <rect class="f-wing" x="80" y="100" width="18" height="12" rx="1.5"/><rect class="f-wing" x="110" y="100" width="18" height="12" rx="1.5"/>
+        <rect class="f-wing" x="140" y="100" width="18" height="12" rx="1.5"/><rect class="f-wing" x="170" y="100" width="18" height="12" rx="1.5"/>
+        <rect class="f-wing" x="200" y="100" width="18" height="12" rx="1.5"/><rect class="f-wing" x="230" y="100" width="18" height="12" rx="1.5"/>
+        <rect class="f-wing" x="260" y="100" width="18" height="12" rx="1.5"/>
+        <rect class="f-door" x="166" y="114" width="28" height="18"/>
+      </g>
+    </svg>
+    <span class="time" id="time"></span>
+    <span class="skip"><span>タップですぐ</span><ruby>表示<rt>ひょうじ</rt></ruby></span>
+  </div>
+
+  <section class="stage" id="stage"></section>
+
+  <p class="foot" id="foot"></p>
+</div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  document.documentElement.lang = 'ja';
+
+  /* 小学1〜4年生で習う漢字 (640字)。ふりがなは、これ以外の漢字をふくむことばにだけ付ける */
+  var LOW = '一二九七人入八力十三上下口大女山川工刀土千夕子小丁丸才中五六円天手文日月木水火犬王出右四左本正玉田白目石立万今元公内分切午友太少引心戸方牛父毛止兄冬北半古台外市広母用矢世主他代写去号央平打氷申皮皿礼休先名字年早気百竹糸耳虫村男町花見貝赤足車不仕交会光同回多当毎池米羽考肉自色行西何体作図声売弟形来社角言谷走近里麦学林空金雨青草音化地両全向安州曲有次死羊血京国夜妹姉店明東歩画直知長前南室後思星活海点科茶食首欠氏由札民辺付以失必未末校夏家弱時紙記通高強教理組船週雪魚鳥黄黒住助医君対局役投決究身者研馬森場朝番答絵買道間雲数楽話電所事使具受和始定実服泳物苦表部乗客屋度待持界発相県美負送重談要勝起速配酒院終習転進落葉軽運開集飲業漢路農鉄歌算聞語読鳴線横調親頭顔病最争仲伝共好成老位低初別利努労命岸放昔波注育拾指洋神秒級追戦競良功特便働令意味勉庭息旅根流消倍員島祭章第都動商悪族深球童陽階寒悲暑期植歯温港湯登着短野生合風予反新返問宿想感整暗様橋福緑練詩銀題館駅億器士料標殺然熱課賞輪選鏡願養例卒協参周囲固季完希念折望材束松残求的約芸寺岩帰春昼晴秋計列区坂式信勇単司変夫建昨毒法泣浅紀英軍飯園曜書遠門係取品守幸急真箱荷面典喜府治浴笑辞関原細薬鼻側兵堂塩席敗果栄梅無結官察底愛覚説訓試弓告種達類等汽借焼験静加節順歴徒得改続連機飛害械産議笛史委挙省宮各案置費副観停祝型差管象量票景候満印筆貯胃極健康給庫児冷博清録隊積臣航板街遊旗照倉孫巣帯径救散粉脈菜貨陸豆湖油昭漁兆柱唱炭畑包衣牧刷芽帳灯郡腸';
+  var LOWSET = {};
+  for (var li = 0; li < LOW.length; li++) LOWSET[LOW.charAt(li)] = 1;
+  function allLow(s) {
+    for (var i = 0; i < s.length; i++) if (!LOWSET[s.charAt(i)]) return false;
+    return true;
+  }
+
+  /* 本文は 漢字{よみ} の形で書く。5年生以上の漢字をふくむときだけ ruby にする */
+  var RUBY_RE = /([一-鿿々〇]+)\{([^{}]+)\}/g;
+  function R(s) {
+    return String(s).replace(RUBY_RE, function (m, kan, rt) {
+      return allLow(kan) ? kan : '<ruby>' + kan + '<rt>' + rt + '</rt></ruby>';
+    });
+  }
+
+  var CAP = 4000; /* リュックにいれられる重さ (g) */
+
+  /* iPhoneアプリの中で動いているときだけ、アプリの機能（共有・振動・お知らせ）を使う。ウェブでは何もしない */
+  var IS_APP = !!(window.SEIKAI_APP && window.webkit && window.webkit.messageHandlers);
+  function native(name, body) {
+    if (!IS_APP) return false;
+    try { window.webkit.messageHandlers[name].postMessage(body === undefined ? null : body); return true; } catch (e) { return false; }
+  }
+  var remindState = 'off';
+  function remindLabel() {
+    if (remindState === 'on') return '171の体験日{たいけんび}のお知{し}らせ: オン（タップでオフ）';
+    if (remindState === 'denied') return 'お知{し}らせが許可{きょか}されていません。iPhoneの「設定{せってい}」から許可{きょか}できます。';
+    return '171の体験日{たいけんび}（毎月{まいつき}の「ついたち」と15日{にち}）に知{し}らせてもらう';
+  }
+  window.onRemindState = function (s) {
+    remindState = s;
+    var b = document.getElementById('remindBtn');
+    if (b) b.innerHTML = R(remindLabel());
+  };
+
+  var VALUES = [
+    { id: 'safe', label: '安全{あんぜん}', plain: '安全' },
+    { id: 'family', label: '家族{かぞく}', plain: '家族' },
+    { id: 'people', label: 'つながり', plain: 'つながり' },
+    { id: 'info', label: '情報{じょうほう}', plain: '情報' },
+    { id: 'speed', label: '速{はや}さ', plain: '速さ' }
+  ];
+
+  var SV = '<svg class="ic" viewBox="0 0 36 36" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var ICONS = {
+    water: SV + '<path d="M14 4h8v4l3 4v18a2 2 0 0 1-2 2H13a2 2 0 0 1-2-2V12l3-4z"/><path d="M11 18h14"/></svg>',
+    food: SV + '<path d="M18 5c3 0 12 17 12 23a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3C6 22 15 5 18 5z"/><path d="M13 31v-8h10v8"/></svg>',
+    meds: SV + '<rect x="4" y="11" width="28" height="14" rx="7"/><path d="M18 11v14"/></svg>',
+    charger: SV + '<rect x="9" y="8" width="18" height="24" rx="3"/><path d="M14 8V4h8v4"/><path d="M19.5 14l-4 7h5l-3 7"/></svg>',
+    blanket: SV + '<rect x="4" y="9" width="28" height="9" rx="2"/><rect x="4" y="18" width="28" height="9" rx="2"/><path d="M10 9v9"/></svg>',
+    bear: SV + '<circle cx="18" cy="21" r="10"/><circle cx="10" cy="10" r="4"/><circle cx="26" cy="10" r="4"/><circle cx="14.5" cy="20" r=".8"/><circle cx="21.5" cy="20" r=".8"/><path d="M16.5 25h3"/></svg>',
+    radio: SV + '<rect x="4" y="12" width="28" height="18" rx="3"/><path d="M10 12l16-8"/><circle cx="22" cy="21" r="4"/><path d="M8 18h6M8 23h6"/></svg>',
+    toilet: SV + '<path d="M11 6h14v8H11z"/><path d="M8 14h20v4a10 10 0 0 1-20 0z"/><path d="M14 28v4h8v-4"/></svg>',
+    clothes: SV + '<path d="M12 5l-8 6 4 5 4-2v17h12V14l4 2 4-5-8-6c-1 3-3 4-6 4s-5-1-6-4z"/></svg>',
+    firstaid: SV + '<rect x="4" y="10" width="28" height="20" rx="3"/><path d="M13 10V7h10v3"/><path d="M18 15v10M13 20h10"/></svg>'
+  };
+
+  /* w は重さ (g) */
+  var ITEMS = [
+    { id: 'water', name: '水{みず}', sub: '500mlを4本', w: 2000, value: 'safe',
+      good: '水{みず}があるから、のどが渇{かわ}いても大丈夫{だいじょうぶ}だった。',
+      miss: '水{みず}が足{た}りなくて、のどが渇{かわ}いた。配{くば}ってもらえるまで待{ま}った。' },
+    { id: 'food', name: '食{た}べ物{もの}', sub: 'おにぎりとお菓子{かし}', w: 1000, value: 'family',
+      good: 'おにぎりをみんなで分{わ}けた。お腹{なか}がすいて眠{ねむ}れない、は避{さ}けられた。',
+      miss: 'お腹{なか}がすいて、妹{いもうと}がぐずった。' },
+    { id: 'meds', name: '薬{くすり}', sub: 'おばあちゃんの薬{くすり}', w: 300, value: 'family',
+      good: 'おばあちゃんは、夜{よる}の薬{くすり}を飲{の}めた。',
+      miss: '薬{くすり}がない。救護所{きゅうごしょ}で相談{そうだん}することになった。' },
+    { id: 'charger', name: '充電器{じゅうでんき}', sub: 'モバイルバッテリー', w: 400, value: 'info',
+      good: 'スマホの電池{でんち}がもって、連絡{れんらく}がとれた。',
+      miss: 'スマホの電池{でんち}が切{き}れそう。連絡{れんらく}がとりにくい。' },
+    { id: 'blanket', name: '毛布{もうふ}', sub: 'あたたかいけど、かさばる', w: 1200, value: 'safe',
+      good: '毛布{もうふ}があるから、寒{さむ}さが少{すこ}しましだった。',
+      miss: '寒{さむ}い。毛布{もうふ}が配{くば}られるまで、みんなでくっついた。' },
+    { id: 'bear', name: 'ぬいぐるみ', sub: '妹{いもうと}のお気{き}に入{い}り', w: 300, value: 'family',
+      good: '妹{いもうと}はぬいぐるみを抱{だ}いて、少{すこ}し眠{ねむ}れた。',
+      miss: '妹{いもうと}が寝{ね}つけない。抱{だ}っこであやした。' },
+    { id: 'radio', name: 'ラジオ', sub: 'ライト付{つ}き・手回{てまわ}し', w: 500, value: 'info',
+      good: 'ラジオから、町{まち}の情報{じょうほう}が聞{き}けた。電池{でんち}が切{き}れても、手{て}で回{まわ}せば使{つか}える。',
+      miss: 'まわりの情報{じょうほう}が、なかなか入{はい}ってこない。' },
+    { id: 'toilet', name: '携帯{けいたい}トイレ', sub: '3回分{かいぶん}', w: 400, value: 'safe',
+      good: 'トイレが使{つか}えなくても、あわてずにすんだ。',
+      miss: 'トイレがこんでいて、長{なが}い時間{じかん}並{なら}んだ。' },
+    { id: 'clothes', name: '着替{きが}え', sub: '下着{したぎ}とくつ下{した}', w: 800, value: 'safe',
+      good: '着替{きが}えられて、ぬれた服{ふく}のままでいなくてすんだ。',
+      miss: '同{おな}じ服{ふく}のまま。ちょっと気持{きも}ち悪{わる}い。' },
+    { id: 'firstaid', name: '救急{きゅうきゅう}セット', sub: 'ばんそうこうなど', w: 500, value: 'family',
+      good: 'ころんだ妹{いもうと}のひざに、ばんそうこうを貼{は}れた。',
+      miss: 'けがの手当{てあ}てに、救護所{きゅうごしょ}へ行{い}くことになった。' }
+  ];
+
+  /* 「やっておこう」: 選んだ内容ごとに出す、おうちでできる行動 (t=見出し, b=説明) */
+  var TODO = {
+    s1: [
+      { t: '家族{かぞく}の「安全{あんぜん}な場所{ばしょ}」を決{き}めよう',
+        b: '家具{かぐ}が倒{たお}れてこない、へやの場所{ばしょ}をみんなで探{さが}す。寝{ね}る場所{ばしょ}の近{ちか}くに、懐中電灯{かいちゅうでんとう}とスリッパを置{お}いておこう。' },
+      { t: 'ブレーカーとガスメーターの場所{ばしょ}を確{たし}かめよう',
+        b: '大{おお}きな揺{ゆ}れでガスが止{と}まったときの、元{もと}にもどし方{かた}も家族{かぞく}で見{み}ておこう。揺{ゆ}れを感{かん}じて電気{でんき}を切{き}る「感震{かんしん}ブレーカー」もあるよ。' },
+      { t: '防災{ぼうさい}アプリと防災{ぼうさい}メールを登録{とうろく}しよう',
+        b: '住{す}んでいる市区町村{しくちょうそん}の防災{ぼうさい}メールや、天気{てんき}と災害{さいがい}の情報{じょうほう}が出{で}るアプリを入{い}れておこう。ふだんからスマホの充電{じゅうでん}を満{み}たしておくと安心{あんしん}。' }
+    ],
+    s3: [
+      { t: '昼間{ひるま}に、避難{ひなん}する道{みち}を歩{ある}いてみよう',
+        b: 'ブロック塀{べい}、古{ふる}い建物{たてもの}、自動販売機{じどうはんばいき}、切{き}れた電線{でんせん}など、倒{たお}れたり落{お}ちたりしそうな所{ところ}を探{さが}す。夜{よる}の暗{くら}さも想像{そうぞう}してみよう。' },
+      { t: '「わが家{や}の避難{ひなん}マップ」をつくろう',
+        b: '避難所{ひなんじょ}までの道{みち}を、地図{ちず}に2本{ほん}書{か}く。広{ひろ}い道{みち}は安全{あんぜん}でも遠回{とおまわ}りになる。川{かわ}ぞいや地下道{ちかどう}など、通{とお}らない方{ほう}がいい道{みち}にも印{しるし}をつけよう。' },
+      { t: 'ご近所{きんじょ}さんと、ふだんからあいさつしよう',
+        b: '顔見知{かおみし}りが多{おお}いと、災害{さいがい}のときに声{こえ}をかけあえる。足{あし}の弱{よわ}い人{ひと}や小{ちい}さな子{こ}がいる家{いえ}も、知{し}っておくといい。' }
+    ],
+    s4: [
+      { t: '耳栓{みみせん}とアイマスクを袋{ふくろ}に入{い}れよう',
+        b: 'ざわざわした場所{ばしょ}でも眠{ねむ}りやすくなる。避難所{ひなんじょ}での過{す}ごし方{かた}も、市区町村{しくちょうそん}の資料{しりょう}で読{よ}んでおこう。' },
+      { t: '床{ゆか}の冷{つめ}たさ対策{たいさく}を用意{ようい}しよう',
+        b: '銀色{ぎんいろ}のシートや折{お}りたたみマットがあると、底冷{そこび}えをかなり防{ふせ}げる。新聞紙{しんぶんし}を体{からだ}に巻{ま}くのも、あたたかい工夫{くふう}。' },
+      { t: '避難所{ひなんじょ}にダンボールがあるか聞{き}いてみよう',
+        b: '市区町村{しくちょうそん}の防災課{ぼうさいか}などに、ダンボールベッドや間仕切{まじき}りの備蓄{びちく}があるか聞{き}いておこう。ガムテープも役{やく}に立{た}つ。' }
+    ],
+    s5: [
+      { t: '171を、家族{かぞく}で試{ため}してみよう',
+        b: '毎月{まいつき}の「ついたち」と15日{にち}は、体験{たいけん}できる日{ひ}。声{こえ}の伝言{でんごん}を残{のこ}して、家族{かぞく}が聞{き}けるか試{ため}そう。電話番号{でんわばんごう}は、スマホだけでなく紙{かみ}にも書{か}いておく。' },
+      { t: '家族{かぞく}ではぐれたときの集合場所{しゅうごうばしょ}を決{き}めよう',
+        b: '近{ちか}くの公園{こうえん}など、まず集{あつ}まる場所{ばしょ}と、避難所{ひなんじょ}の2か所{しょ}を決{き}めておく。遠{とお}くに住{す}む親戚{しんせき}を「連絡役{れんらくやく}」にするのもいい方法{ほうほう}。' },
+      { t: '応急手当{おうきゅうてあて}や炊{た}き出{だ}しを体験{たいけん}しよう',
+        b: '地域{ちいき}の防災訓練{ぼうさいくんれん}や、消防署{しょうぼうしょ}の講習{こうしゅう}で、できることが増{ふ}える。子{こ}どもも参加{さんか}できる訓練{くんれん}があるよ。' }
+    ]
+  };
+  var ITEM_TODO = {
+    water: { t: '水{みず}は1人{ひとり}1日{にち}3リットルが目安{めやす}',
+      b: '最低{さいてい}3日分{にちぶん}、できれば1週間分{しゅうかんぶん}。家族{かぞく}の人数{にんずう}だと何本{なんぼん}になるか、数{かぞ}えてみよう。重{おも}いので、家{いえ}に置{お}く分{ぶん}と持{も}ち出{だ}す分{ぶん}を分{わ}けるといい。' },
+    food: { t: '食{た}べながら買{か}い足{た}す「ローリングストック」',
+      b: 'いつも食{た}べるものを少{すこ}し多{おお}めに買{か}って、古{ふる}いものから食{た}べる。食{た}べたら買{か}い足{た}せば、いつも家{いえ}に食{た}べ物{もの}が残{のこ}る。' },
+    meds: { t: 'お薬手帳{くすりてちょう}と数日分{すうじつぶん}の薬{くすり}を袋{ふくろ}に',
+      b: '薬{くすり}の名前{なまえ}がわかるお薬手帳{くすりてちょう}（写真{しゃしん}でもいい）と、数日分{すうじつぶん}の薬{くすり}を持{も}ち出{だ}し袋{ぶくろ}に入{い}れる。毎日{まいにち}飲{の}む薬{くすり}がある人{ひと}は、とくに大切{たいせつ}。' },
+    charger: { t: 'モバイルバッテリーは、ときどき充電{じゅうでん}',
+      b: '使{つか}わなくても、電気{でんき}は少{すこ}しずつ減{へ}る。毎月{まいつき}日{ひ}を決{き}めて、充電{じゅうでん}を確{たし}かめよう。乾電池{かんでんち}で使{つか}えるタイプもあると心強{こころづよ}い。' },
+    blanket: { t: '軽{かる}くて暖{あたた}かい「アルミブランケット」',
+      b: '毛布{もうふ}は暖{あたた}かいけど重{おも}い。アルミのシートは小{ちい}さくたためて、体{からだ}の熱{ねつ}をにがしにくい。カイロといっしょに、持{も}ち出{だ}し袋{ぶくろ}に入{い}れておこう。' },
+    bear: { t: '子{こ}どもが安心{あんしん}できるものを入{い}れておこう',
+      b: 'お気{き}に入{い}りのぬいぐるみや絵本{えほん}は、不安{ふあん}な夜{よる}の助{たす}けになる。子{こ}どもの名前{なまえ}と家族{かぞく}の連絡先{れんらくさき}を書{か}いたメモも入{い}れよう。' },
+    radio: { t: 'ラジオの使{つか}い方{かた}を、一度{いちど}試{ため}しておこう',
+      b: '停電{ていでん}のとき、スマホより長{なが}く使{つか}えることもある。手回{てまわ}し充電{じゅうでん}のしかたを、家族{かぞく}みんなで見{み}ておこう。' },
+    toilet: { t: '携帯{けいたい}トイレを、家族{かぞく}の人数分{にんずうぶん}そろえよう',
+      b: '1人{ひとり}1日{にち}5回分{かいぶん}が目安{めやす}。使{つか}い方{かた}を一度{いちど}読{よ}んでおくと、いざというとき困{こま}らない。' },
+    clothes: { t: '着替{きが}えは、小{ちい}さくまとめて入{い}れよう',
+      b: '下着{したぎ}とくつ下{した}は軽{かる}くて役{やく}に立{た}つ。圧縮袋{あっしゅくぶくろ}を使{つか}うと、リュックの中{なか}で場所{ばしょ}をとらない。' },
+    firstaid: { t: '救急{きゅうきゅう}セットの中身{なかみ}を、ときどき確{たし}かめよう',
+      b: 'ばんそうこう、消毒液{しょうどくえき}、ガーゼなど。使{つか}った分{ぶん}を足{た}しておく。家族{かぞく}の持病{じびょう}の薬{くすり}も、いっしょにチェック。' }
+  };
+
+  /* 防災タイプ診断: 一番多く選んだ軸がタイプ、一番少ない軸が「見落としやすいこと」 */
+  var ORDER = ['safe', 'family', 'people', 'info', 'speed'];
+  var TYPES = {
+    safe: { name: '守{まも}る人{ひと}', plain: '守る人', catchy: 'あぶない所{ところ}を先{さき}に見{み}つけて、みんなを守{まも}る人{ひと}。',
+      good: '火事{かじ}や落{お}ちてくる物{もの}など、あとから起{お}こる危険{きけん}に気{き}づくのが早{はや}い。' },
+    family: { name: '寄{よ}りそう人{ひと}', plain: '寄りそう人', catchy: '身近{みぢか}な人{ひと}の不安{ふあん}や体調{たいちょう}に気{き}づく人{ひと}。',
+      good: 'ひとりひとりの様子{ようす}を見{み}て、安心{あんしん}できる場所{ばしょ}をつくれる。' },
+    people: { name: 'つなぐ人{ひと}', plain: 'つなぐ人', catchy: 'まわりの人{ひと}と助{たす}けあえる人{ひと}。',
+      good: 'ご近所{きんじょ}や避難所{ひなんじょ}の人{ひと}と力{ちから}を合{あ}わせて、困{こま}ったときの味方{みかた}を増{ふ}やせる。' },
+    info: { name: '見渡{みわた}す人{ひと}', plain: '見渡す人', catchy: '情報{じょうほう}を集{あつ}めて、落{お}ち着{つ}いて考{かんが}える人{ひと}。',
+      good: 'いま何{なに}が起{お}きているかをつかんで、次{つぎ}の一手{いって}を決{き}められる。' },
+    speed: { name: '動{うご}く人{ひと}', plain: '動く人', catchy: 'すばやく決{き}めて、すぐ動{うご}ける人{ひと}。',
+      good: '迷{まよ}う時間{じかん}が短{みじか}く、いざというとき行動{こうどう}に移{うつ}せる。' }
+  };
+  var BLIND = {
+    safe: { b: 'ブロック塀{べい}やガス、ブレーカーなど、あぶない所{ところ}を先{さき}に確{たし}かめることが少{すく}なめ。', todo: TODO.s1[1] },
+    family: { b: '身近{みぢか}な人{ひと}の様子{ようす}を見{み}ることが少{すく}なめ。体調{たいちょう}や不安{ふあん}に、声{こえ}をかけてみよう。', todo: TODO.s1[0] },
+    people: { b: 'まわりの人{ひと}と助{たす}けあうことが少{すく}なめ。うちだけでかかえこみやすい。', todo: TODO.s3[2] },
+    info: { b: '情報{じょうほう}を集{あつ}めることが少{すく}なめ。思{おも}いこみで動{うご}くと、まちがえやすい。', todo: TODO.s1[2] },
+    speed: { b: '決{き}める早{はや}さが少{すく}なめ。迷{まよ}って、動{うご}き出{だ}しがおそくなるかも。', todo: TODO.s5[1] }
+  };
+
+  /* 気づきカード: 選んだ道ごと、持ち物ごとに1枚。選んだことのあるものだけ読める */
+  var CARDS = {
+    s1: [
+      { t: '声{こえ}をかけると、安心{あんしん}が生{う}まれる',
+        b: '暗{くら}い中{なか}では、そばにいるだけで人{ひと}は落{お}ち着{つ}く。ただ、その間{あいだ}、火{ひ}や出口{でぐち}の確認{かくにん}は止{と}まる。だれかと役割{やくわり}を分{わ}けられると強{つよ}い。' },
+      { t: '二次災害{にじさいがい}は、あとから来{く}る',
+        b: '揺{ゆ}れのあとに起{お}きる火事{かじ}や、停電{ていでん}からの出火{しゅっか}は、はじめの被害{ひがい}とは別{べつ}のもの。先{さき}に止{と}めると守{まも}れる物{もの}が増{ふ}える。でも、人{ひと}の不安{ふあん}は置{お}き去{ざ}りになりやすい。' },
+      { t: '情報{じょうほう}は、判断{はんだん}の材料{ざいりょう}',
+        b: '津波{つなみ}の心配{しんぱい}があるかどうかで、逃{に}げ方{かた}は大{おお}きく変{か}わる。ただ、スマホの電池{でんち}には限{かぎ}りがあるし、まちがった情報{じょうほう}もまざる。信頼{しんらい}できる情報{じょうほう}を、短{みじか}い時間{じかん}で見{み}るのがコツ。' }
+    ],
+    s3: [
+      { t: '早{はや}さは、安全{あんぜん}と引{ひ}きかえになる',
+        b: '近道{ちかみち}は早{はや}く着{つ}ける。でも、暗{くら}くて狭{せま}い道{みち}は、ブロック塀{べい}が倒{たお}れたり、物{もの}が落{お}ちたりする危険{きけん}が高{たか}い。ふだんから「通{とお}れる道{みち}」を知{し}っておくと迷{まよ}いが減{へ}る。' },
+      { t: '遠回{とおまわ}りには、遠回{とおまわ}りの理由{りゆう}がある',
+        b: '広{ひろ}い道{みち}は、物{もの}が落{お}ちてきにくく、明{あか}るくて見通{みとお}しもいい。そのかわり、時間{じかん}と体力{たいりょく}を使{つか}う。家族{かぞく}の足{あし}の速{はや}さに合{あ}わせて決{き}めよう。' },
+      { t: 'いっしょに行{い}くと、助{たす}けあえる',
+        b: '声{こえ}をかけあうと、おたがいの無事{ぶじ}がわかるし、足{あし}の弱{よわ}い人{ひと}も助{たす}けてもらえる。ふだんのあいさつが、この力{ちから}のもとになる。' }
+    ],
+    s4: [
+      { t: '人{ひと}が多{おお}い場所{ばしょ}は、暖{あたた}かくて情報{じょうほう}もある',
+        b: 'まわりに人{ひと}がいると、あたたかいし、新{あたら}しい情報{じょうほう}もすぐ入{はい}る。でも、音{おと}や光{ひかり}で眠{ねむ}れない人{ひと}も多{おお}い。耳栓{みみせん}やアイマスクが役{やく}に立{た}つ。' },
+      { t: '静{しず}かな場所{ばしょ}は、体{からだ}を休{やす}めやすい',
+        b: '家族{かぞく}だけで過{す}ごすと、小{ちい}さな子{こ}や年{とし}をとった人{ひと}が落{お}ち着{つ}きやすい。そのかわり、床{ゆか}の冷{つめ}たさと、情報{じょうほう}のとどきにくさに気{き}をつけよう。' },
+      { t: '小{ちい}さな「おうち」が、心{こころ}を守{まも}る',
+        b: 'ダンボールの仕切{しき}りは、人{ひと}の目{め}をさえぎり、あたたかさもにげにくい。でも、用意{ようい}されていない避難所{ひなんじょ}もある。自分{じぶん}たちでできる工夫{くふう}を知{し}っておこう。' }
+    ],
+    s5: [
+      { t: '「待{ま}つ」のも、立派{りっぱ}な選{えら}び方{かた}',
+        b: '伝言{でんごん}ダイヤルに無事{ぶじ}を入{い}れると、相手{あいて}はいつでも聞{き}ける。動{うご}き回{まわ}らないので、すれちがいも防{ふせ}げる。ただし、返事{へんじ}を待{ま}つ時間{じかん}は長{なが}い。' },
+      { t: '探{さが}しに行{い}くと、すれちがうこともある',
+        b: '早{はや}く会{あ}えるかもしれない。でも、道{みち}が危{あぶ}ないかもしれないし、相手{あいて}も動{うご}いていたら会{あ}えない。決{き}めた集合場所{しゅうごうばしょ}があると、こんなとき強{つよ}い。' },
+      { t: '手伝{てつだ}うと、自分{じぶん}も落{お}ち着{つ}く',
+        b: '役割{やくわり}があると、不安{ふあん}な時間{じかん}が少{すこ}しだけ軽{かる}くなる。避難所{ひなんじょ}は、みんなで運営{うんえい}するもの。ただし、自分{じぶん}の体{からだ}を休{やす}めることも忘{わす}れずに。' }
+    ]
+  };
+  var ITEM_CARDS = {
+    water: { t: '水{みず}は、重{おも}い',
+      b: '1人{ひとり}1日{にち}3リットル必要{ひつよう}だけど、全部{ぜんぶ}持{も}ち歩{ある}くのは重{おも}すぎる。家{いえ}に置{お}く分{ぶん}と、持{も}ち出{だ}す分{ぶん}を分{わ}けて考{かんが}えよう。' },
+    food: { t: '食{た}べ物{もの}は、元気{げんき}のもと',
+      b: 'おなかがすくと、人{ひと}は不安{ふあん}になりやすい。食{た}べなれた物{もの}は、心{こころ}も落{お}ち着{つ}ける。' },
+    meds: { t: '薬{くすり}は、替{か}えがきかない',
+      b: '毎日{まいにち}飲{の}む薬{くすり}は、止{と}まると体調{たいちょう}をくずしやすい。薬{くすり}の名前{なまえ}がわかるお薬手帳{くすりてちょう}も、いっしょに。' },
+    charger: { t: 'スマホは、電池{でんち}があってこそ',
+      b: '連絡{れんらく}、地図{ちず}、ライト、情報{じょうほう}。いろいろできるぶん、電池{でんち}が命綱{いのちづな}になる。' },
+    blanket: { t: '寒{さむ}さは、体力{たいりょく}をうばう',
+      b: '毛布{もうふ}は暖{あたた}かいけど、かさばって重{おも}い。軽{かる}くて小{ちい}さな保温{ほおん}グッズと、くらべてみよう。' },
+    bear: { t: '心{こころ}の荷物{にもつ}も、大切{たいせつ}な荷物{にもつ}',
+      b: '重{おも}さはほんの少{すこ}しでも、子{こ}どもにとっては大{おお}きな安心{あんしん}になる。「何{なに}を入{い}れるか」には、気持{きも}ちの面{めん}もある。' },
+    radio: { t: '電池{でんち}がなくても、情報{じょうほう}は入{はい}る',
+      b: '手回{てまわ}し式{しき}のラジオは、停電{ていでん}が長引{ながび}いても使{つか}える。ライトにもなる。使{つか}い方{かた}を、先{さき}に試{ため}しておくのがコツ。' },
+    toilet: { t: '見落{みお}としがちな、トイレの問題{もんだい}',
+      b: '水{みず}が止{と}まると、トイレが使{つか}えなくなることがある。がまんは体{からだ}にもよくない。1人{ひとり}1日{にち}5回分{かいぶん}が目安{めやす}。' },
+    clothes: { t: '着替{きが}えは、気持{きも}ちまで変{か}える',
+      b: '下着{したぎ}やくつ下{した}を替{か}えると、体{からだ}が冷{ひ}えにくく、気分{きぶん}も変{か}わる。軽{かる}いわりに、役{やく}に立{た}つ。' },
+    firstaid: { t: '小{ちい}さなけがは、すぐ起{お}こる',
+      b: 'ころんだり、割{わ}れたガラスで切{き}ったり。ばんそうこうや消毒液{しょうどくえき}があれば、救護所{きゅうごしょ}に行{い}かなくてもすむことがある。' }
+  };
+
+  /* 朝のエンディング: 最後の選択 (s5)・道 (s3)・充電器の有無で決まる */
+  var ENDINGS = [
+    { id: 'call', title: '伝言{でんごん}がつながった朝{あさ}',
+      story: ['スマホの充電{じゅうでん}は、まだ残{のこ}っていた。171に電話{でんわ}をかけて、伝言{でんごん}を聞{き}いてみる。',
+              '「お父{とう}さんです。みんなの伝言{でんごん}を聞{き}いた。今{いま}から避難所{ひなんじょ}へ行{い}く」',
+              '@slow 8時{じ}すぎ、//体育館{たいいくかん}の入口{いりぐち}に、//お父{とう}さんが立{た}っていた。'],
+      point: '伝言{でんごん}を残{のこ}して、同{おな}じ場所{ばしょ}で待{ま}つ。それだけで、家族{かぞく}は会{あ}える。' },
+    { id: 'phone', title: '公衆電話{こうしゅうでんわ}の列{れつ}',
+      story: ['スマホの電池{でんち}は、もうほとんどない。避難所{ひなんじょ}には、特設{とくせつ}の公衆電話{こうしゅうでんわ}ができていた。',
+              '長{なが}い列{れつ}に並{なら}んで、171を聞{き}く。//「お父{とう}さんです。今{いま}から避難所{ひなんじょ}へ行{い}く」',
+              '@slow 列{れつ}を出{で}たところで、//うしろからお父{とう}さんの声{こえ}がした。'],
+      point: 'スマホが使{つか}えなくても、171は公衆電話{こうしゅうでんわ}から使{つか}える。家{いえ}の電話番号{でんわばんごう}を、紙{かみ}に書{か}いておこう。' },
+    { id: 'kinjo', title: 'ご近所{きんじょ}さんの知{し}らせ',
+      story: ['@fast お母{かあ}さんが出{で}かけようとしたとき、夜{よる}いっしょに歩{ある}いたご近所{きんじょ}さんが声{こえ}をかけてくれた。',
+              '「お父{とう}さんなら、駅{えき}の近{ちか}くの公園{こうえん}で見{み}たよ。こっちに向{む}かってた」',
+              '~run~お母{かあ}さんは迷{まよ}わずに公園{こうえん}へ。30分{ぷん}後{ご}、ふたりで戻{もど}ってきた。'],
+      point: 'ふだんのつながりが、情報{じょうほう}になる。探{さが}しに行{い}くなら、行{い}き先{さき}の手{て}がかりがあると強{つよ}い。' },
+    { id: 'miss', title: 'すれちがいの朝{あさ}',
+      story: ['~run~お母{かあ}さんは、家{いえ}の方{ほう}へ探{さが}しに行{い}った。',
+              'その20分{ぷん}後{ご}、//お父{とう}さんが避難所{ひなんじょ}にやってきた。//「お母{かあ}さんは？」',
+              '@slow お母{かあ}さんが戻{もど}ってきたのは、//それから1時間{じかん}後{ご}。//家族{かぞく}がそろったのは、9時{じ}すぎだった。'],
+      point: '会{あ}いたい気持{きも}ちが強{つよ}いほど、動{うご}きたくなる。「ここで待{ま}つ」と決{き}めておくと、すれちがいが減{へ}る。' },
+    { id: 'onigiri', title: 'おにぎりの列{れつ}で',
+      story: ['おにぎりを配{くば}っていると、列{れつ}の向{む}こうに見{み}おぼえのある上着{うわぎ}が見{み}えた。',
+              '「お父{とう}さん！」 お父{とう}さんは、おにぎりを受{う}け取{と}りながら笑{わら}った。「いい仕事{しごと}してるな」',
+              '@slow 避難所{ひなんじょ}の受付{うけつけ}にあった名簿{めいぼ}を見{み}て、//ここを見{み}つけたらしい。'],
+      point: '避難所{ひなんじょ}の受付{うけつけ}で名前{なまえ}を書{か}いておくと、家族{かぞく}が探{さが}す手{て}がかりになる。' }
+  ];
+
+  var SCENES = [
+    { key: 's1', type: 'choice', time: '夜{よる}7時{じ}42分{ふん}', title: 'まっ暗{くら}な家{いえ}',
+      text: ['@slow 揺{ゆ}れはおさまった。//電気{でんき}が消{き}えて、家{いえ}の中{なか}はまっ暗{くら}。',
+             'おばあちゃんは床{ゆか}に座{すわ}りこんで、立{た}てない。妹{いもうと}が泣{な}きはじめた。',
+             'お母{かあ}さんがあなたに聞{き}く。//「最初{さいしょ}に何{なに}をしよう？」'],
+      options: [
+        { label: 'おばあちゃんと妹{いもうと}のそばへ', detail: '声{こえ}をかけて、けががないか見{み}る。', value: 'family',
+          gain: 'ふたりが安心{あんしん}する。けががあれば、すぐ気{き}づける。',
+          give: 'ガスやブレーカーを確{たし}かめるのが、少{すこ}し遅{おそ}くなる。' },
+        { label: 'ガスとブレーカーを確{たし}かめる', detail: '火事{かじ}を防{ふせ}ぐために、火{ひ}を使{つか}うものを先{さき}に見{み}る。', value: 'safe',
+          gain: '火事{かじ}など、あとから起{お}こる被害{ひがい}を防{ふせ}ぎやすい。出口{でぐち}も確{たし}かめられる。',
+          give: 'ふたりを、まっ暗{くら}な中{なか}に少{すこ}しの間{あいだ}残{のこ}す。' },
+        { label: 'スマホでニュースを調{しら}べる', detail: 'どこが揺{ゆ}れたか、津波{つなみ}の心配{しんぱい}はあるか見{み}る。', value: 'info',
+          gain: 'まわりの様子{ようす}がわかる。逃{に}げるかどうか、早{はや}く決{き}められる。',
+          give: '電池{でんち}が減{へ}る。目{め}の前{まえ}のふたりから、目{め}が離{はな}れる。' }
+      ] },
+    { key: 's2', type: 'pack', time: '夜{よる}7時{じ}55分{ふん}', title: 'リュックに入{い}れるもの',
+      text: ['@fast ここにいるのは危{あぶ}ないかもしれない。//避難所{ひなんじょ}へ行{い}こう、とお母{かあ}さんが言{い}った。',
+             'リュックは、あなたが背負{せお}う。重{おも}すぎると、走{はし}れないし、長{なが}く歩{ある}けない。',
+             'お母{かあ}さんが言{い}う。「持{も}てるのは4キロまで。500mlのペットボトルは、1本{ぽん}で0.5キロよ。何{なに}を入{い}れる？」'] },
+    { key: 's3', type: 'choice', time: '夜{よる}8時{じ}10分{ぷん}', title: '避難所{ひなんじょ}への道{みち}',
+      text: ['~walk~避難所{ひなんじょ}までは、ふた通{とお}りの道{みち}がある。ご近所{きんじょ}さんも、ぞくぞく歩{ある}きはじめている。',
+             '@slow 避難所{ひなんじょ}には、もう人{ひと}が集{あつ}まりはじめているらしい。//夜{よる}の風{かぜ}が冷{つめ}たい。'],
+      options: [
+        { label: '近道{ちかみち}（10分{ぷん}）', detail: '狭{せま}くて暗{くら}い道{みち}。ブロック塀{べい}が並{なら}ぶ。', value: 'speed',
+          gain: '一番{いちばん}早{はや}く着{つ}く。避難所{ひなんじょ}の場所{ばしょ}が、まだとれるかもしれない。',
+          give: 'ブロック塀{べい}が崩{くず}れているかもしれない。暗{くら}くて、おばあちゃんがつまずきやすい。' },
+        { label: '大通{おおどお}り（25分{ふん}）', detail: '広{ひろ}くて明{あか}るい。でも遠回{とおまわ}り。', value: 'safe',
+          gain: '物{もの}が落{お}ちてくる心配{しんぱい}が少{すく}ない。明{あか}るくて歩{ある}きやすい。',
+          give: '長{なが}く歩{ある}くので疲{つか}れる。人{ひと}が多{おお}くて、妹{いもうと}が迷子{まいご}になりやすい。' },
+        { label: 'ご近所{きんじょ}さんといっしょに歩{ある}く', detail: '声{こえ}をかけあって、みんなでゆっくり行{い}く。', value: 'people',
+          gain: 'おばあちゃんを手伝{てつだ}ってもらえる。おたがいの無事{ぶじ}を確{たし}かめあえる。',
+          give: '歩{ある}く速{はや}さが遅{おそ}くなる。避難所{ひなんじょ}に着{つ}くのが遅{おく}れる。' }
+      ] },
+    { key: 's4', type: 'choice', time: '夜{よる}11時{じ}', title: '眠{ねむ}れない夜{よる}',
+      text: ['@slow 避難所{ひなんじょ}の体育館{たいいくかん}は、人{ひと}でいっぱい。ざわざわして、明{あ}かりもまぶしい。',
+             '@slow 廊下{ろうか}は広{ひろ}いけど、寒{さむ}い。//みんな疲{つか}れている。',
+             '@fast そのとき、~aftershock~ぐらっと揺{ゆ}れた。//余震{よしん}だ。妹{いもうと}がしがみついてくる。',
+             '@slow どこで夜{よる}を過{す}ごす？'],
+      options: [
+        { label: '体育館{たいいくかん}の中{なか}で過{す}ごす', detail: '人{ひと}がいっぱい。でも暖{あたた}かい。', value: 'people',
+          gain: '暖{あたた}かい。まわりにおとながたくさんいて、情報{じょうほう}がすぐ聞{き}ける。',
+          give: 'ざわざわして眠{ねむ}りにくい。おばあちゃんが疲{つか}れやすい。' },
+        { label: '廊下{ろうか}のすみで家族{かぞく}だけで', detail: '静{しず}かで広{ひろ}い。でも寒{さむ}い。', value: 'family',
+          gain: '静{しず}かで、妹{いもうと}が眠{ねむ}りやすい。家族{かぞく}だけで近{ちか}くにいられる。',
+          give: '床{ゆか}が硬{かた}くて寒{さむ}い。情報{じょうほう}が届{とど}きにくい。' },
+        { label: 'ダンボールで仕切{しき}りをつくる', detail: 'スタッフにもらって、囲{かこ}いをつくる。', value: 'safe',
+          gain: '家族{かぞく}のスペースができて、少{すこ}し暖{あたた}かい。人{ひと}の目{め}が気{き}にならない。',
+          give: 'つくるのに時間{じかん}がかかる。ダンボールがもらえるか、わからない。' }
+      ] },
+    { key: 's5', type: 'choice', time: '朝{あさ}6時{じ}', title: '朝{あさ}になった',
+      text: ['@slow 外{そと}が明{あか}るくなってきた。//ほとんど眠{ねむ}れなかった。',
+             'お父{とう}さんとは、まだ連絡{れんらく}がとれない。妹{いもうと}が聞{き}く。//「お父{とう}さんは？」'],
+      options: [
+        { label: '災害{さいがい}用{よう}伝言{でんごん}ダイヤル171に無事{ぶじ}を入{い}れる', detail: 'そして、ここで待{ま}つ。', value: 'info',
+          gain: 'お父{とう}さんが聞{き}けば、ここにいるとわかる。ここは安全{あんぜん}。',
+          give: 'いつ返事{へんじ}がくるかわからない。待{ま}つ時間{じかん}が長{なが}い。' },
+        { label: 'お母{かあ}さんがお父{とう}さんを探{さが}しに行{い}く', detail: 'あなたたちはここで待{ま}つ。', value: 'speed',
+          gain: '早{はや}く会{あ}えるかもしれない。',
+          give: '道{みち}が危{あぶ}ないかもしれない。すれちがうかも。家族{かぞく}がばらばらになる。' },
+        { label: '避難所{ひなんじょ}の手伝{てつだ}いをしながら待{ま}つ', detail: 'おにぎり配{くば}りや掃除{そうじ}を手伝{てつだ}う。', value: 'people',
+          gain: '気{き}がまぎれる。ほかの人{ひと}の役{やく}に立{た}てる。',
+          give: '連絡{れんらく}を確{たし}かめることが、少{すく}なくなる。' }
+      ] }
+  ];
+
+  var CHOICE_SCENES = [];
+  SCENES.forEach(function (s) { if (s.type === 'choice') { s.k = CHOICE_SCENES.length; CHOICE_SCENES.push(s); } });
+
+  /* 集めたカードは、この端末のブラウザにだけ残る */
+  var CKEY = 'seikai-no-nai-yoru:cards:v1';
+  var ALL_CARDS = [];
+  CHOICE_SCENES.forEach(function (sc) { sc.options.forEach(function (o, i) { ALL_CARDS.push(sc.key + ':' + i); }); });
+  ITEMS.forEach(function (it) { ALL_CARDS.push('i:' + it.id); });
+  function cardData(id) {
+    var p = id.split(':');
+    if (p[0] === 'i') return ITEM_CARDS[p[1]] || null;
+    return (CARDS[p[0]] && CARDS[p[0]][parseInt(p[1], 10)]) || null;
+  }
+  var owned = {};
+  try {
+    var rawc = localStorage.getItem(CKEY);
+    if (rawc) JSON.parse(rawc).forEach(function (id) { if (ALL_CARDS.indexOf(id) >= 0) owned[id] = 1; });
+  } catch (e) {}
+  function saveCards() { try { localStorage.setItem(CKEY, JSON.stringify(Object.keys(owned))); } catch (e) {} }
+  function ownedCount() { return Object.keys(owned).length; }
+  function grant(id) {
+    if (owned[id]) return;
+    owned[id] = 1;
+    if (state && state.fresh) state.fresh[id] = 1;
+    saveCards();
+  }
+
+  /* 見つけたエンディングも、この端末に残る */
+  var EKEY = 'seikai-no-nai-yoru:endings:v1';
+  function endingById(id) { for (var i = 0; i < ENDINGS.length; i++) if (ENDINGS[i].id === id) return ENDINGS[i]; return null; }
+  function endingFor(picks, items) {
+    var s3 = picks[1], s5 = picks[3];
+    if (s5 === 0) return items.indexOf('charger') >= 0 ? 'call' : 'phone';
+    if (s5 === 1) return s3 === 2 ? 'kinjo' : 'miss';
+    return 'onigiri';
+  }
+  var ownedEnd = {};
+  try {
+    var rawe = localStorage.getItem(EKEY);
+    if (rawe) JSON.parse(rawe).forEach(function (id) { if (endingById(id)) ownedEnd[id] = 1; });
+  } catch (e) {}
+  function saveEnds() { try { localStorage.setItem(EKEY, JSON.stringify(Object.keys(ownedEnd))); } catch (e) {} }
+
+  var KEY = 'seikai-no-nai-yoru:runs:v1';
+  function itemById(id) { for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].id === id) return ITEMS[i]; return null; }
+  function itemName(id) { var it = itemById(id); return it ? it.name : ''; }
+  function totalW(ids) { var s = 0; ids.forEach(function (id) { var it = itemById(id); if (it) s += it.w; }); return s; }
+  function kg(g) { return (g / 1000).toFixed(1); }
+
+  function validRun(r) {
+    if (!r || typeof r.name !== 'string' || !Array.isArray(r.picks) || r.picks.length !== CHOICE_SCENES.length) return false;
+    if (!r.picks.every(function (p, k) { return Number.isInteger(p) && p >= 0 && p < CHOICE_SCENES[k].options.length; })) return false;
+    if (!Array.isArray(r.items) || r.items.length < 1 || r.items.length > ITEMS.length) return false;
+    var seen = {};
+    return r.items.every(function (id) { if (!itemById(id) || seen[id]) return false; seen[id] = 1; return true; });
+  }
+  function loadRuns() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return [];
+      var arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr.filter(validRun).slice(-8) : [];
+    } catch (e) { return []; }
+  }
+  function saveRuns() { try { localStorage.setItem(KEY, JSON.stringify(runs)); } catch (e) {} }
+
+  var runs = loadRuns();
+  var state = { stage: 'title', i: 0, picks: [], items: [], name: '', saved: false, fresh: {} };
+
+  var app = document.getElementById('app');
+  var view = document.getElementById('view');
+  var timeEl = document.getElementById('time');
+  var stage = document.getElementById('stage');
+  var shakeEl = document.getElementById('shake');
+  document.getElementById('foot').innerHTML = R('これはお話{はなし}のゲームです。ほんとうの避難{ひなん}は、住{す}んでいる町{まち}のルールやハザードマップにしたがってください。');
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  /* 名前は利用者の入力。ふりがな記法を持ちこませない */
+  function safeName(s) { return esc(String(s).replace(/[{}]/g, '')); }
+  /* 文の頭に "@slow " などを付けると速さが変わる。"//" はひと呼吸の間 */
+  function paras(arr) {
+    return '<div class="story">' + arr.map(function (t) {
+      var m = /^@(\w+) /.exec(t), tempo = '';
+      if (m) { tempo = m[1]; t = t.slice(m[0].length); }
+      else if (t.charAt(0) === '「') tempo = 'talk';
+      t = t.replace(/\/\//g, '<i class="pz"></i>').replace(/~(\w+)~/g, '<i class="fx" data-fx="$1"></i>');
+      return '<p data-type' + (tempo ? ' data-tempo="' + tempo + '"' : '') + '>' + t + '</p>';
+    }).join('') + '</div>';
+  }
+  function carry(sc) {
+    if (state.items.length < 1 || (sc.key !== 's3' && sc.key !== 's4' && sc.key !== 's5')) return '';
+    return '<p class="carry">リュックの中{なか}（' + kg(totalW(state.items)) + 'kg）: <b>' + state.items.map(itemName).join(' ・ ') + '</b></p>';
+  }
+
+  /* リュックの重さが、道のりにどう響くか */
+  function loadNote() {
+    var w = totalW(state.items), k = kg(w);
+    if (w >= 3500) return {
+      now: 'ずっしり重{おも}い（' + k + 'キロ）。歩{ある}くと、きっと疲{つか}れるよ。',
+      walk: 'リュックは' + k + 'キロ。重{おも}くて肩{かた}が痛{いた}い。何回{なんかい}も休{やす}んだので、時間{じかん}がかかった。' };
+    if (w <= 1500) return {
+      now: '身軽{みがる}だけど（' + k + 'キロ）、足{た}りない物{もの}があるかも。',
+      walk: 'リュックは' + k + 'キロ。軽{かる}いので、すいすい歩{ある}けた。でも、入{い}れなかった物{もの}が気{き}になる。' };
+    return {
+      now: 'ちょうどいい重{おも}さ（' + k + 'キロ）。',
+      walk: 'リュックは' + k + 'キロ。ちょうどいい重{おも}さで、歩{ある}きやすかった。' };
+  }
+
+  /* ---------- views ---------- */
+  function vTitle() {
+    var names = runs.map(function (r) { return safeName(r.name); }).join('、');
+    return '<p class="kicker">防災{ぼうさい}ゲーム ・ 家族{かぞく}であそぶ</p>' +
+      '<h1 data-focus tabindex="-1">正解{せいかい}のない夜{よる}</h1>' +
+      '<p class="lead">揺{ゆ}れのあとの夜{よる}。選{えら}ぶたびに、なにかを得{え}て、なにかをあきらめる。どれが正解{せいかい}か、家族{かぞく}で考{かんが}えよう。最後{さいご}に「防災{ぼうさい}タイプ診断{しんだん}」が出{で}るよ。選{えら}んだことごとに「気{き}づきカード」ももらえる。</p>' +
+      '<div class="field"><label for="player">名前{なまえ}（あだ名{な}でもいいよ）</label>' +
+      '<input id="player" type="text" maxlength="8" autocomplete="off" placeholder="れい：たろう"></div>' +
+      '<button class="primary" data-action="start">はじめる</button>' +
+      '<button class="ghost" data-action="cards">カードとエンディングを見{み}る</button>' +
+      '<p class="small">気{き}づきカード ' + ownedCount() + ' / ' + ALL_CARDS.length + '・エンディング ' + Object.keys(ownedEnd).length + ' / ' + ENDINGS.length + '</p>' +
+      (runs.length ? '<p class="small">このスマホで遊{あそ}んだ人{ひと}: ' + names + '</p>' : '') +
+      (runs.length >= 2 ? '<button class="ghost" data-action="compare">みんなの選{えら}びかたを比{くら}べる</button>' : '') +
+      '<button class="ghost mini-btn" data-action="fx">' + fxLabel() + '</button>' +
+      '<p class="small">おうちの人{ひと}へ: 1台{だい}のスマホを家族{かぞく}で回{まわ}して遊{あそ}べます。1回{かい}10分{ぷん}ほど。文章{ぶんしょう}は少{すこ}しずつ表示{ひょうじ}されます（タップですぐ表示{ひょうじ}）。遊{あそ}び終{お}わると、みんなの選{えら}びかたを比{くら}べられます。</p>';
+  }
+
+  function vPrologue() {
+    return '<h2 data-focus tabindex="-1">揺{ゆ}れが来{き}た</h2>' +
+      '<div class="story">' +
+      '<p data-type data-tempo="slow">夜{よる}7時{じ}40分{ぷん}。<i class="pz"></i>家{いえ}にいるのは、あなた、お母{かあ}さん、妹{いもうと}（5歳{さい}）、おばあちゃん。お父{とう}さんは仕事{しごと}で、まだ帰{かえ}っていない。</p>' +
+      '<p data-type data-tempo="fast">突然{とつぜん}、<i class="pz"></i><i class="fx" data-fx="quake"></i>大{おお}きな揺{ゆ}れが来{き}た。机{つくえ}の下{した}で、頭{あたま}を守{まも}った。</p>' +
+      '<div class="note" data-host><p data-type data-tempo="normal">揺{ゆ}れている間{あいだ}は、まず頭{あたま}を守{まも}る。ここには正解{せいかい}がある。</p></div>' +
+      '<p data-type data-tempo="slow">揺{ゆ}れがおさまった。<i class="pz"></i>ここから先{さき}は、正解{せいかい}がない。家族{かぞく}で話{はな}しあって、選{えら}んでみよう。</p>' +
+      '</div>' +
+      '<button class="primary" data-action="next-prologue" data-after>次{つぎ}へ</button>';
+  }
+
+  function vChoice(sc) {
+    return carry(sc) + '<h2 data-focus tabindex="-1">' + sc.title + '</h2>' + paras(sc.text) +
+      '<div class="opts" data-after>' + sc.options.map(function (o, idx) {
+        return '<button class="opt" data-action="pick" data-idx="' + idx + '"><span class="lab">' + o.label + '</span><span class="det">' + o.detail + '</span></button>';
+      }).join('') + '</div>';
+  }
+
+  function vPack(sc) {
+    return '<h2 data-focus tabindex="-1">' + sc.title + '</h2>' + paras(sc.text) +
+      '<div class="meter" id="meter" data-after><div class="mrow"><span class="mlabel">リュックの重{おも}さ</span><span class="mval" id="mval"></span></div>' +
+      '<span class="mtrack"><span class="mfill" id="mfill"></span></span></div>' +
+      '<div class="grid" data-after>' + ITEMS.map(function (it) {
+        return '<button class="tile" data-action="toggle" data-id="' + it.id + '" aria-pressed="false">' +
+          '<span class="badge">入{い}れた</span>' + ICONS[it.id] +
+          '<span class="nm">' + it.name + '</span><span class="sb">' + it.sub + '</span><span class="wt">' + kg(it.w) + 'kg</span></button>';
+      }).join('') + '</div>' +
+      '<p class="hint" id="packHint" aria-live="polite" data-after></p>' +
+      '<button class="primary" id="packGo" data-action="confirm" data-after disabled>これで決{き}まり</button>';
+  }
+
+  function vResult(sc) {
+    var body = '';
+    if (sc.type === 'pack') {
+      var chosen = state.items.map(itemName).join('、');
+      var rest = ITEMS.filter(function (it) { return state.items.indexOf(it.id) < 0; }).map(function (it) { return it.name; }).join('、');
+      body = '<div data-host><p class="mini">リュックの中{なか}（' + kg(totalW(state.items)) + ' / ' + kg(CAP) + 'kg）</p><p class="chosen" data-type>' + chosen + '</p></div>' +
+        '<div class="blk gain" data-host><span class="tag">得{え}たもの</span><p data-type>リュックに入{い}れたから、これらは手元{てもと}にある。' + loadNote().now + '</p></div>' +
+        '<div class="blk give" data-host><span class="tag">あきらめたもの</span><p data-type>' + rest + '。避難所{ひなんじょ}でもらえるか、わからない。</p></div>' +
+        '<div class="cards-list" data-after>' + state.items.map(function (id) { return cardBlock('i:' + id, false); }).join('') + '</div>';
+    } else {
+      var picked = state.picks[sc.k];
+      var o = sc.options[picked];
+      var move = '';
+      if (sc.key === 's3') move = picked === 0 ? 'run' : (totalW(state.items) >= 3500 ? 'trudge' : 'walk');
+      if (sc.key === 's5' && picked === 1) move = 'run';
+      body = '<div data-host><p class="mini">選{えら}んだこと</p><p class="chosen" data-type>' + (move ? '<i class="fx" data-fx="' + move + '"></i>' : '') + o.label + '</p></div>' +
+        '<div class="blk gain" data-host><span class="tag">得{え}たもの</span><p data-type>' + o.gain + '</p></div>' +
+        '<div class="blk give" data-host><span class="tag">あきらめたもの</span><p data-type>' + o.give + '</p></div>';
+      if (sc.key === 's3') {
+        body += '<div class="notes" data-host><p class="mini">リュックの重{おも}さ</p><p data-type>' + loadNote().walk + '</p></div>';
+      }
+      if (sc.key === 's4') {
+        var goods = state.items.slice(0, 3).map(function (id) { return '<p data-type>' + itemById(id).good + '</p>'; }).join('');
+        body += '<div class="notes" data-host><p class="mini">持{も}ち物{もの}のおかげで</p>' + goods + '</div>';
+        var lacks = ITEMS.filter(function (it) { return state.items.indexOf(it.id) < 0; }).slice(0, 2);
+        if (lacks.length) {
+          body += '<div class="notes" data-host><p class="mini">持{も}ってこなかったから</p>' +
+            lacks.map(function (it) { return '<p data-type>' + it.miss + '</p>'; }).join('') + '</div>';
+        }
+      }
+      body += cardBlock(sc.key + ':' + picked, true);
+      var others = sc.options.map(function (op, idx) { return { op: op, idx: idx }; }).filter(function (x) { return x.idx !== picked; });
+      body += '<details class="others" data-after><summary>ほかの選{えら}びかたは？</summary>' +
+        others.map(function (x) {
+          return '<div class="other"><p class="ol">' + x.op.label + '</p><p><b>得{え}たもの</b> ' + x.op.gain + '</p><p><b>あきらめたもの</b> ' + x.op.give + '</p></div>';
+        }).join('') + '</details>';
+    }
+    var last = state.i === SCENES.length - 1;
+    return carry(sc) + '<h2 data-focus tabindex="-1">' + sc.title + '</h2>' + body +
+      '<button class="primary" data-action="next" data-after>' + (last ? '朝{あさ}を迎{むか}える' : '次{つぎ}へ') + '</button>';
+  }
+
+  /* 軸ごとに選べる回数がちがうので、「選んだ数 ÷ 選べた数」(0〜1) で比べる。持ち物は1つ0.5、場面の選択は1 */
+  var OPPS = {};
+  VALUES.forEach(function (v) { OPPS[v.id] = 0; });
+  CHOICE_SCENES.forEach(function (sc) {
+    var seen = {};
+    sc.options.forEach(function (o) { if (!seen[o.value]) { seen[o.value] = 1; OPPS[o.value] += 1; } });
+  });
+  ITEMS.forEach(function (it) { OPPS[it.value] += 0.5; });
+  function tallyFor(picks, ids) {
+    var t = {};
+    VALUES.forEach(function (v) { t[v.id] = 0; });
+    CHOICE_SCENES.forEach(function (sc, k) { var o = sc.options[picks[k]]; if (o) t[o.value] += 1; });
+    ids.forEach(function (id) { var it = itemById(id); if (it) t[it.value] += 0.5; });
+    VALUES.forEach(function (v) { t[v.id] = OPPS[v.id] ? Math.min(1, t[v.id] / OPPS[v.id]) : 0; });
+    return t;
+  }
+  function tally() { return tallyFor(state.picks, state.items); }
+
+  function diagnose(t) {
+    var arr = ORDER.map(function (id, i) { return { id: id, v: t[id], i: i }; });
+    var top = arr.slice().sort(function (a, b) { return b.v - a.v || a.i - b.i; });
+    var low = arr.slice().sort(function (a, b) { return a.v - b.v || b.i - a.i; });
+    var primary = top[0].id;
+    return {
+      primary: primary,
+      sub: top[1].v > 0 ? top[1].id : null,
+      blind: low.filter(function (x) { return x.id !== primary; })[0].id
+    };
+  }
+  function valueLabel(id) { for (var i = 0; i < VALUES.length; i++) if (VALUES[i].id === id) return VALUES[i].label; return ''; }
+  function plain(s) { return String(s).replace(RUBY_RE, '$1'); }
+
+  function compareBlock(title, rows) {
+    var uniq = {};
+    rows.forEach(function (r) { uniq[r.text] = 1; });
+    var same = Object.keys(uniq).length === 1;
+    return '<div class="cmp"><div class="head"><h3>' + title + '</h3><span class="chip ' + (same ? '' : 'diff') + '">' + (same ? 'みんな同{おな}じ' : '分{わ}かれた') + '</span></div>' +
+      rows.map(function (r) { return '<div class="crow"><span class="who">' + safeName(r.name) + '</span><span>' + r.text + '</span></div>'; }).join('') + '</div>';
+  }
+
+  function compareHTML() {
+    if (runs.length < 2) return '';
+    var h = '<section class="sec"><h3>みんなの選{えら}びかたを比{くら}べる</h3>' +
+      '<p class="lead2">同{おな}じ場面{ばめん}でも、選{えら}びかたは人{ひと}それぞれ。どこで分{わ}かれたか、なぜか、話{はな}してみよう。</p>';
+    h += compareBlock('防災{ぼうさい}タイプ診断{しんだん}', runs.map(function (r) {
+      return { name: r.name, text: TYPES[diagnose(tallyFor(r.picks, r.items)).primary].name };
+    }));
+    h += compareBlock('朝{あさ}のエンディング', runs.map(function (r) {
+      return { name: r.name, text: endingById(endingFor(r.picks, r.items)).title };
+    }));
+    h += compareBlock('リュックの中{なか}', runs.map(function (r) {
+      return { name: r.name, text: r.items.map(itemName).sort().join(' ・ ') + '（' + kg(totalW(r.items)) + 'kg）' };
+    }));
+    CHOICE_SCENES.forEach(function (sc, k) {
+      h += compareBlock(sc.title, runs.map(function (r) { return { name: r.name, text: sc.options[r.picks[k]].label }; }));
+    });
+    return h + '</section>';
+  }
+
+  /* 選んだこと・持ち物に合わせた「やっておこう」 */
+  function todoHTML() {
+    var rows = [];
+    var bl = BLIND[diagnose(tally()).blind];
+    rows.push({ why: '防災{ぼうさい}タイプ診断{しんだん}から', t: bl.todo.t, b: bl.todo.b });
+    SCENES.forEach(function (sc) {
+      if (sc.type === 'pack') {
+        state.items.slice(0, 3).forEach(function (id) {
+          var d = ITEM_TODO[id];
+          if (d) rows.push({ why: '持{も}ち物{もの}: ' + itemName(id), t: d.t, b: d.b });
+        });
+      } else {
+        var pick = state.picks[sc.k];
+        var d = TODO[sc.key] && TODO[sc.key][pick];
+        if (d) rows.push({ why: sc.options[pick].label, t: d.t, b: d.b });
+      }
+    });
+    var rest = ITEMS.filter(function (it) { return state.items.indexOf(it.id) < 0; }).map(function (it) { return it.name; });
+    if (rest.length) {
+      rows.push({ why: '置{お}いてきたもの: ' + rest.join('・'), t: '持{も}ち出{だ}し袋{ぶくろ}を、もう一度{いちど}見直{みなお}そう',
+        b: '今回{こんかい}は選{えら}べなかったものも、ふだんから袋{ふくろ}に入{い}れておけば、いざというとき迷{まよ}わずにすむ。ただし重{おも}さには上限{じょうげん}がある。家族{かぞく}で分{わ}けて持{も}つことも考{かんが}えておこう。' });
+    }
+    var seenT = {};
+    rows = rows.filter(function (r) { if (seenT[r.t]) return false; seenT[r.t] = 1; return true; });
+    return '<section class="sec"><h3>やっておこう</h3>' +
+      '<p class="lead2">選{えら}んだことに合{あ}わせて、おうちでできることを集{あつ}めたよ。</p>' +
+      '<div class="todos">' + rows.map(function (r) {
+        return '<div class="todo"><span class="why">' + r.why + '</span><p class="tt">' + r.t + '</p><p class="tb">' + r.b + '</p></div>';
+      }).join('') + '</div>' +
+      '<a class="link" href="https://disaportal.gsi.go.jp/" target="_blank" rel="noopener"><span>ハザードマップポータルサイトを見{み}る</span><span class="go">開{ひら}く</span></a>' +
+      (IS_APP ? '<button class="ghost" id="remindBtn" data-action="remind">' + remindLabel() + '</button>' : '') + '</section>';
+  }
+
+  /* 5つの項目を正五角形に並べたレーダーチャート。目盛りは 1〜6 */
+  function radarHTML(t) {
+    var cx = 100, cy = 100, RM = 54, LR = 76, MAX = 4, n = VALUES.length;
+    function pt(i, r) {
+      var a = -Math.PI / 2 + i * 2 * Math.PI / n;
+      return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+    }
+    function fmt(p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }
+    var svg = '';
+    for (var k = 1; k <= MAX; k++) {
+      svg += '<polygon class="r-ring' + (k === MAX ? ' outer' : '') + '" points="' +
+        VALUES.map(function (v, i) { return fmt(pt(i, RM * k / MAX)); }).join(' ') + '"/>';
+    }
+    VALUES.forEach(function (v, i) {
+      var p = pt(i, RM);
+      svg += '<line class="r-axis" x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '"/>';
+    });
+    var pts = VALUES.map(function (v, i) { return pt(i, RM * Math.min(t[v.id], 1)); });
+    svg += '<polygon class="r-area" points="' + pts.map(fmt).join(' ') + '"/>';
+    pts.forEach(function (p) { svg += '<circle class="r-dot" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.5"/>'; });
+    var labels = VALUES.map(function (v, i) {
+      var p = pt(i, LR);
+      return '<span class="r-label" style="left:' + (p[0] / 2).toFixed(1) + '%;top:' + (p[1] / 2).toFixed(1) + '%"><span>' + v.label + '</span></span>';
+    }).join('');
+    var aria = '大切にしたことのレーダーチャート。' + VALUES.map(function (v) { return v.plain + Math.round(t[v.id] * 100) + '％'; }).join('、');
+    return '<div class="radar" role="img" aria-label="' + aria + '"><svg viewBox="0 0 200 200" aria-hidden="true">' + svg + '</svg>' + labels + '</div>';
+  }
+
+  /* 気づきカード */
+  function cardBlock(id, typed) {
+    var d = cardData(id);
+    if (!d) return '';
+    var isNew = !!(state.fresh && state.fresh[id]);
+    var ty = typed ? ' data-type' : '';
+    return '<div class="card-get"' + (typed ? ' data-host' : '') + '><div class="cg-tag">気{き}づきカード<span class="pill' + (isNew ? '' : ' old') + '">' + (isNew ? 'NEW' : '集{あつ}め済{ず}み') + '</span></div>' +
+      '<p class="cg-t"' + ty + '>' + d.t + '</p><p class="cg-b"' + ty + '>' + d.b + '</p></div>';
+  }
+  function cardsSummaryHTML() {
+    var ids = [];
+    CHOICE_SCENES.forEach(function (sc, k) { ids.push(sc.key + ':' + state.picks[k]); });
+    state.items.forEach(function (id) { ids.push('i:' + id); });
+    var newN = ids.filter(function (id) { return state.fresh[id]; }).length;
+    var rows = ids.map(function (id) {
+      var d = cardData(id);
+      return '<div class="cl"><span>' + d.t + '</span><span class="pill' + (state.fresh[id] ? '' : ' old') + '">' + (state.fresh[id] ? 'NEW' : '集{あつ}め済{ず}み') + '</span></div>';
+    }).join('');
+    var miss = CHOICE_SCENES.map(function (sc) {
+      var c = 0;
+      sc.options.forEach(function (o, i) { if (!owned[sc.key + ':' + i]) c++; });
+      return { t: sc.title, c: c };
+    }).filter(function (x) { return x.c > 0; });
+    var missItems = ITEMS.filter(function (it) { return !owned['i:' + it.id]; }).length;
+    var hint;
+    if (miss.length) hint = '「' + miss[0].t + '」などに、まだ読{よ}んでいないカードがあるよ。ちがう選{えら}び方{かた}で出会{であ}える。';
+    else if (missItems) hint = 'まだ持{も}ち出{だ}していない物{もの}のカードが、' + missItems + '枚{まい}あるよ。';
+    else hint = '全部{ぜんぶ}そろった！';
+    return '<section class="sec"><h3>気{き}づきカード</h3>' +
+      '<p class="lead2">今回{こんかい}は、新{あたら}しいカードが' + newN + '枚{まい}。ぜんぶで ' + ownedCount() + ' / ' + ALL_CARDS.length + '枚{まい}。</p>' +
+      '<div class="clist">' + rows + '</div>' +
+      '<p class="lead2">' + hint + '</p>' +
+      '<button class="ghost" data-action="cards">集{あつ}めたカードを見{み}る</button></section>';
+  }
+  function cardRow(id) {
+    var d = cardData(id);
+    if (owned[id]) return '<div class="cardrow"><span class="cs">GET</span><p class="ct">' + d.t + '</p><p class="cb">' + d.b + '</p></div>';
+    return '<div class="cardrow locked"><span class="cs">？</span><p class="ct">まだ見{み}つけていない</p></div>';
+  }
+  function vCards() {
+    var n = ownedCount(), total = ALL_CARDS.length;
+    var h = '<h2 data-focus tabindex="-1">カードとエンディング</h2>' +
+      '<div class="prog"><div class="mrow"><span>集{あつ}めたカード</span><span class="mval">' + n + ' / ' + total + '</span></div>' +
+      '<span class="mtrack"><span class="mfill" style="width:' + Math.round(n / total * 100) + '%"></span></span></div>' +
+      '<p class="lead2">場面{ばめん}ごとに、選{えら}び方{かた}の数{かず}だけカードがある。選{えら}んだことのあるカードだけ読{よ}めるよ。</p>';
+    CHOICE_SCENES.forEach(function (sc) {
+      h += '<div class="cardgrp"><h3>' + sc.title + '</h3>' + sc.options.map(function (o, i) { return cardRow(sc.key + ':' + i); }).join('') + '</div>';
+    });
+    h += '<div class="cardgrp"><h3>持{も}ち物{もの}</h3>' + ITEMS.map(function (it) { return cardRow('i:' + it.id); }).join('') + '</div>';
+    h += '<div class="cardgrp"><h3>朝{あさ}のエンディング（' + Object.keys(ownedEnd).length + ' / ' + ENDINGS.length + '）</h3>' +
+      ENDINGS.map(function (e) {
+        return ownedEnd[e.id]
+          ? '<div class="cardrow"><span class="cs">GET</span><p class="ct">' + e.title + '</p><p class="cb">' + e.point + '</p></div>'
+          : '<div class="cardrow locked"><span class="cs">？</span><p class="ct">まだ見{み}ていない朝{あさ}</p></div>';
+      }).join('') + '</div>';
+    return h + '<button class="primary" data-action="back">戻{もど}る</button>';
+  }
+
+  /* 朝のエンディング */
+  function vEnding() {
+    var e = endingById(state.ending);
+    var n = Object.keys(ownedEnd).length, total = ENDINGS.length;
+    return '<p class="cg-tag">エンディング（' + n + ' / ' + total + ' 見{み}つけた）<span class="pill' + (state.endNew ? '' : ' old') + '">' + (state.endNew ? 'NEW' : '見{み}たことがある') + '</span></p>' +
+      '<h2 class="ending-title" data-focus tabindex="-1">' + e.title + '</h2>' +
+      paras(e.story) +
+      '<div class="notes" data-host><p class="mini">この朝{あさ}のポイント</p><p data-type>' + e.point + '</p></div>' +
+      (n < total ? '<p class="lead2" data-after>エンディングは全部{ぜんぶ}で' + total + 'つ。最後{さいご}の選{えら}び方{かた}、通{とお}った道{みち}、持{も}ち物{もの}で変{か}わるよ。</p>' : '<p class="lead2" data-after>エンディングを全部{ぜんぶ}見{み}つけた！</p>') +
+      '<button class="primary" data-action="finish" data-after>ふりかえりへ</button>';
+  }
+
+  /* 防災タイプ診断の結果カード */
+  function shareText() {
+    var dg = diagnose(tally()), ty = TYPES[dg.primary], bl = BLIND[dg.blind];
+    return '【防災タイプ診断】' + plain(state.name) + 'は「' + ty.plain + '」でした。\n' +
+      plain(ty.catchy) + '\n' +
+      '強み: ' + plain(ty.good) + '\n' +
+      '見落としやすいこと: ' + plain(bl.b) + '\n' +
+      '#防災 #正解のない夜';
+  }
+  function diagHTML() {
+    var t = tally(), dg = diagnose(t), ty = TYPES[dg.primary], bl = BLIND[dg.blind];
+    return '<section class="sec"><h3>防災{ぼうさい}タイプ診断{しんだん}</h3>' +
+      '<p class="mini">' + safeName(state.name) + 'の、今日{きょう}の選{えら}び方{かた}では</p>' +
+      '<p class="type-name">' + ty.name + '</p>' +
+      '<p class="type-catch">' + ty.catchy + '</p>' +
+      radarHTML(t) +
+      '<p class="lead2">外側{そとがわ}ほど、その場面{ばめん}でよく選{えら}んだこと。点数{てんすう}じゃないよ。' +
+      (dg.sub ? '次{つぎ}に大切{たいせつ}にしたことは「' + valueLabel(dg.sub) + '」。' : '') + '</p>' +
+      '<div class="diag">' +
+      '<div class="drow"><span class="dk">強{つよ}み</span><p>' + ty.good + '</p></div>' +
+      '<div class="drow"><span class="dk">見落{みお}としやすいこと</span><p>' + bl.b + '</p><p class="dnext">→ やっておこう: ' + bl.todo.t + '</p></div>' +
+      '</div>' +
+      '<p class="lead2">これは、今日{きょう}の選{えら}び方{かた}の傾向{けいこう}。性格{せいかく}を決{き}めるものじゃないよ。場面{ばめん}がかわれば、結果{けっか}もかわる。</p>' +
+      '<button class="ghost" data-action="copy">' + (IS_APP ? '結果{けっか}をシェアする' : '結果{けっか}をコピーする') + '</button>' +
+      '<textarea id="shareTa" class="sharetext" readonly hidden aria-label="結果の文"></textarea>' +
+      '</section>';
+  }
+
+  function vEnd() {
+    var t = tally();
+    var path = CHOICE_SCENES.map(function (sc, k) {
+      return '<div class="row"><span class="k">' + sc.title + '</span><span class="v">' + sc.options[state.picks[k]].label + '</span></div>';
+    }).join('');
+    var radar = radarHTML(t);
+    var items = ITEMS.map(function (it) {
+      var on = state.items.indexOf(it.id) >= 0;
+      return '<div class="irow"><div class="nm">' + it.name + '<small>' + kg(it.w) + 'kg</small><span class="' + (on ? 'on' : 'off') + '">' + (on ? '持{も}ってきた' : '置{お}いてきた') + '</span></div><p>' + (on ? it.good : it.miss) + '</p></div>';
+    }).join('');
+    return '<h2 class="end-title" data-focus tabindex="-1">どれも、間違{まちが}いじゃない</h2>' +
+      '<div class="story"><p data-type data-tempo="slow">選{えら}ぶたびに、なにかを得{え}て、なにかをあきらめた。正解{せいかい}はなかった。</p>' +
+      '<p data-type data-tempo="slow">だからこそ、ふだんから家族{かぞく}で話{はな}しておくと、いざという時{とき}、迷{まよ}いが少{すく}なくなる。</p></div>' +
+      '<div class="rest" data-after>' +
+      '<section class="sec"><h3>' + safeName(state.name) + 'の選{えら}んだ道{みち}</h3><div class="path">' + path +
+      '<div class="row"><span class="k">朝{あさ}のエンディング</span><span class="v">' + endingById(state.ending).title + '</span></div>' +
+      '<div class="row"><span class="k">リュックの中{なか}（' + kg(totalW(state.items)) + ' / ' + kg(CAP) + 'kg）</span><span class="v">' + state.items.map(itemName).join(' ・ ') + '</span></div></div></section>' +
+      diagHTML() +
+      cardsSummaryHTML() +
+      '<section class="sec"><h3>持{も}ち物{もの}の記録{きろく}</h3><div>' + items + '</div></section>' +
+      compareHTML() +
+      '<section class="sec"><h3>家族{かぞく}で話{はな}そう</h3><div class="qs">' +
+      '<p>同{おな}じ場面{ばめん}で、ほかの家族{かぞく}はどれを選{えら}ぶ？ それはなぜ？</p>' +
+      '<p>リュックは4キロまでだった。家族{かぞく}で分{わ}けて持{も}てば、何{なに}が持{も}てる？</p>' +
+      '<p>お父{とう}さんとはぐれたら、どこで会{あ}う？ 決{き}めてある？</p>' +
+      '<p>家{いえ}の近{ちか}くの避難所{ひなんじょ}はどこ？ 歩{ある}いて何分{なんぷん}？</p></div></section>' +
+      todoHTML() +
+      '<section class="sec"><button class="primary" data-action="again">次{つぎ}の人{ひと}が遊{あそ}ぶ</button>' +
+      (runs.length ? '<button class="ghost" data-action="clear">このスマホの記録{きろく}を消{け}す</button>' : '') + '</section>' +
+      '</div>';
+  }
+
+  function vCompare() {
+    return '<h2 data-focus tabindex="-1">みんなの選{えら}びかたを比{くら}べる</h2>' +
+      compareHTML().replace('<section class="sec"><h3>みんなの選{えら}びかたを比{くら}べる</h3>', '<section class="sec" style="border-top:0;margin-top:0;padding-top:0">') +
+      '<button class="primary" data-action="back">戻{もど}る</button>' +
+      '<button class="ghost" data-action="clear">このスマホの記録{きろく}を消{け}す</button>';
+  }
+
+  /* ---------- 少しずつ表示 ---------- */
+  var typing = null;
+  var reduceMotion = false;
+  try { reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+
+  /* 話の流れで速さを変える (1文字あたり ms・読点・句点・段落の間) */
+  var TEMPO = {
+    slow:   { ch: 95, comma: 330, stop: 820, gap: 1000 },
+    normal: { ch: 72, comma: 250, stop: 600, gap: 780 },
+    talk:   { ch: 80, comma: 270, stop: 650, gap: 840 },
+    fast:   { ch: 44, comma: 120, stop: 340, gap: 500 },
+    brisk:  { ch: 42, comma: 150, stop: 360, gap: 440 }
+  };
+  function delayFor(ch, tp) {
+    if (ch === '。' || ch === '！' || ch === '？') return tp.stop;
+    if (ch === '」') return Math.round(tp.stop * 0.7);
+    if (ch === '…') return Math.round(tp.stop * 0.5);
+    if (ch === '、') return tp.comma;
+    if (/\s/.test(ch)) return 0;
+    return tp.ch;
+  }
+  /* 文字ごとに部品を分けず、「見えている部分」と「まだの部分」の2つに分けて少しずつ移す。
+     こうすると、どのブラウザでも普通の文章と同じように改行される */
+  function collect(root, tp, steps, segs) {
+    Array.prototype.slice.call(root.childNodes).forEach(function (k) {
+      if (k.nodeType === 3) {
+        var full = k.nodeValue;
+        if (!full) return;
+        var tv = document.createElement('span'), th = document.createElement('span');
+        th.className = 'th';
+        th.textContent = full;
+        k.parentNode.insertBefore(tv, k);
+        k.parentNode.replaceChild(th, k);
+        var seg = { tv: tv, th: th, full: full };
+        segs.push(seg);
+        for (var i = 0; i < full.length; i++) steps.push({ seg: seg, n: i + 1, d: delayFor(full.charAt(i), tp) });
+      } else if (k.nodeType === 1) {
+        if (k.tagName === 'RUBY') {
+          k.classList.add('tp');
+          var base = (k.firstChild && k.firstChild.nodeType === 3) ? k.firstChild.nodeValue.length : 1;
+          steps.push({ el: k, d: tp.ch * base });
+        } else if (k.tagName === 'I' && k.classList.contains('fx')) {
+          steps.push({ fx: k.getAttribute('data-fx'), d: 0 });
+        } else if (k.tagName === 'I' && k.classList.contains('pz')) {
+          steps.push({ d: Math.round(tp.stop * 1.2) });
+        } else collect(k, tp, steps, segs);
+      }
+    });
+  }
+  function applyStep(u) {
+    if (u.fx) { playFx(u.fx); return; }
+    if (u.seg) { u.seg.tv.textContent = u.seg.full.slice(0, u.n); u.seg.th.textContent = u.seg.full.slice(u.n); }
+    else if (u.el) u.el.classList.add('on');
+  }
+  function stopTyping() {
+    if (typing) { typing.finish(); }
+  }
+  /* ---------- 画面のゆれ・足取り ---------- */
+  var FXKEY = 'seikai-no-nai-yoru:fx';
+  var fxOn = true;
+  try { fxOn = localStorage.getItem(FXKEY) !== 'off'; } catch (e) {}
+  var FX = {
+    quake:      { type: 'quake', dur: 3.0, rise: 0.25, fall: 1.3, amp: 8, rot: 0.7, buzz: 'heavy', every: 110 },
+    aftershock: { type: 'quake', dur: 1.4, rise: 0.1, fall: 0.9, amp: 3.5, rot: 0.3, buzz: 'medium', every: 170 },
+    run:        { type: 'bob', dur: 3.2, rise: 0.3, fall: 0.9, period: 0.34, amp: 6, sway: 2, rot: 0.25, buzz: 'light', every: 340 },
+    walk:       { type: 'bob', dur: 3.6, rise: 0.4, fall: 1.0, period: 0.62, amp: 3, sway: 1.5, rot: 0.15 },
+    trudge:     { type: 'bob', dur: 4.2, rise: 0.4, fall: 1.0, period: 0.9, amp: 5, sway: 3.5, rot: 0.4, buzz: 'medium', every: 900 }
+  };
+  var fxRaf = 0, fxBuzz = 0;
+  function stopFx() {
+    if (fxRaf) cancelAnimationFrame(fxRaf);
+    if (fxBuzz) clearInterval(fxBuzz);
+    fxRaf = 0; fxBuzz = 0;
+    shakeEl.style.transform = '';
+    view.style.transform = '';
+  }
+  function playFx(kind) {
+    var cfg = FX[kind];
+    if (!cfg || !fxOn || reduceMotion) return;
+    stopFx();
+    if (cfg.buzz) { native('haptic', cfg.buzz); fxBuzz = setInterval(function () { native('haptic', cfg.buzz); }, cfg.every); }
+    var t0 = null;
+    function frame(now) {
+      if (t0 === null) t0 = now;
+      var t = (now - t0) / 1000;
+      if (t >= cfg.dur) { stopFx(); return; }
+      var env = Math.min(1, t / cfg.rise) * Math.min(1, (cfg.dur - t) / cfg.fall);
+      var x, y, r, vx = 0, vy = 0;
+      if (cfg.type === 'quake') {
+        x = (Math.sin(t * 37) + Math.sin(t * 23 + 1.3) * 0.6 + (Math.random() - 0.5) * 0.7) * cfg.amp * env;
+        y = (Math.sin(t * 29 + 0.7) * 0.7 + (Math.random() - 0.5) * 0.5) * cfg.amp * 0.6 * env;
+        r = Math.sin(t * 17) * cfg.rot * env;
+        vx = x * 0.8; vy = y * 0.8;
+      } else {
+        var ph = t * 2 * Math.PI / cfg.period;
+        y = -Math.abs(Math.sin(ph)) * cfg.amp * env;
+        x = Math.sin(ph / 2) * cfg.sway * env;
+        r = Math.sin(ph / 2) * cfg.rot * env;
+      }
+      /* 全体は平行に動かすだけ。傾きは上の窓の絵だけに付ける（長い画面でも端が切れないように） */
+      shakeEl.style.transform = 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px)';
+      view.style.transform = 'translate(' + vx.toFixed(2) + 'px,' + vy.toFixed(2) + 'px) rotate(' + (r * 2).toFixed(3) + 'deg)';
+      fxRaf = requestAnimationFrame(frame);
+    }
+    fxRaf = requestAnimationFrame(frame);
+  }
+  function fxLabel() { return fxOn ? '画面{がめん}のゆれ: オン（タップでオフ）' : '画面{がめん}のゆれ: オフ（タップでオン）'; }
+
+  function startTyping() {
+    typing = null;
+    view.classList.remove('typing');
+    var nodes = stage.querySelectorAll('[data-type]');
+    var afters = stage.querySelectorAll('[data-after]');
+    if (!nodes.length || reduceMotion) return;
+    var steps = [], segs = [], hosts = [];
+    Array.prototype.forEach.call(nodes, function (n) {
+      var host = n.closest('[data-host]');
+      var tp = TEMPO[n.getAttribute('data-tempo') || (host ? 'brisk' : 'normal')] || TEMPO.normal;
+      if (host && hosts.indexOf(host) < 0) {
+        hosts.push(host);
+        host.classList.add('tp');
+        steps.push({ el: host, d: 280 });
+      }
+      collect(n, tp, steps, segs);
+      steps.push({ d: tp.gap });
+    });
+    Array.prototype.forEach.call(afters, function (a) { a.classList.add('hold'); });
+    view.classList.add('typing');
+    var pos = 0, timer = null, done = false;
+    function step() {
+      if (done) return;
+      if (pos >= steps.length) { finish(); return; }
+      var u = steps[pos++];
+      applyStep(u);
+      timer = setTimeout(step, u.d);
+    }
+    function finish() {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      segs.forEach(function (sg) { sg.tv.textContent = sg.full; sg.th.textContent = ''; });
+      steps.forEach(function (u) { if (u.el) u.el.classList.add('on'); });
+      Array.prototype.forEach.call(afters, function (a) { a.classList.remove('hold'); });
+      view.classList.remove('typing');
+      if (typing === handle) typing = null;
+    }
+    var handle = { finish: finish };
+    typing = handle;
+    step();
+  }
+
+  /* ---------- render ---------- */
+  function render(initial) {
+    stopTyping();
+    stopFx();
+    var sc = SCENES[state.i];
+    var scene = 'title', time = '夜{よる}7時{じ}40分{ぷん}', html = '';
+    if (state.stage === 'title') { html = vTitle(); }
+    else if (state.stage === 'prologue') { scene = 'prologue'; html = vPrologue(); }
+    else if (state.stage === 'scene') { scene = sc.key; time = sc.time; html = sc.type === 'pack' ? vPack(sc) : vChoice(sc); }
+    else if (state.stage === 'result') { scene = sc.key; time = sc.time; html = vResult(sc); }
+    else if (state.stage === 'end') { scene = 'end'; time = '朝{あさ}9時{じ}'; html = vEnd(); }
+    else if (state.stage === 'compare') { scene = 'end'; time = '朝{あさ}9時{じ}'; html = vCompare(); }
+    else if (state.stage === 'cards') { html = vCards(); }
+    else if (state.stage === 'ending') { scene = 'end'; time = '朝{あさ}8時{じ}'; html = vEnding(); }
+    view.setAttribute('data-scene', scene);
+    timeEl.innerHTML = R(time);
+    stage.innerHTML = R(html);
+    stage.classList.remove('enter'); void stage.offsetWidth; stage.classList.add('enter');
+    if (state.stage === 'scene' && sc.type === 'pack') syncPack();
+    startTyping();
+    if (state.stage === 'end') native('remind171', null);
+    if (!initial) {
+      try { window.scrollTo(0, 0); } catch (e) {}
+      var f = stage.querySelector('[data-focus]');
+      if (f) { try { f.focus({ preventScroll: true }); } catch (e) {} }
+    }
+  }
+
+  function syncPack(over) {
+    var n = state.items.length, w = totalW(state.items);
+    var tiles = stage.querySelectorAll('.tile');
+    for (var i = 0; i < tiles.length; i++) {
+      var id = tiles[i].getAttribute('data-id');
+      var on = state.items.indexOf(id) >= 0;
+      tiles[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      tiles[i].classList.toggle('nofit', !on && w + itemById(id).w > CAP);
+    }
+    var mval = document.getElementById('mval'), mfill = document.getElementById('mfill'), meter = document.getElementById('meter');
+    if (mval) mval.textContent = kg(w) + ' / ' + kg(CAP) + ' kg';
+    if (mfill) mfill.style.width = Math.min(100, Math.round(w / CAP * 100)) + '%';
+    if (meter) meter.classList.toggle('warn', w >= 3500);
+    var msg;
+    if (over) msg = '重{おも}すぎて入{はい}らない。何{なに}かを出{だ}そう。';
+    else if (n === 0) msg = 'タップして入{い}れよう。もう一度{いちど}タップすると出{だ}せるよ。';
+    else if (w >= 3500) msg = '<b>' + n + '</b>こ入{い}れた。重{おも}いと、歩{ある}くのがつらくなるかも。';
+    else if (w <= 1500) msg = '<b>' + n + '</b>こ入{い}れた。軽{かる}いけど、足{た}りるかな？';
+    else msg = '<b>' + n + '</b>こ入{い}れた。';
+    var hint = document.getElementById('packHint');
+    if (hint) hint.innerHTML = R(msg);
+    var go = document.getElementById('packGo');
+    if (go) go.disabled = n < 1;
+  }
+
+  function advance() {
+    if (state.i + 1 < SCENES.length) { state.i++; state.stage = 'scene'; render(); return; }
+    state.ending = endingFor(state.picks, state.items);
+    state.endNew = !ownedEnd[state.ending];
+    if (state.endNew) { ownedEnd[state.ending] = 1; saveEnds(); }
+    state.stage = 'ending';
+    render();
+  }
+  function finishRun() {
+    state.stage = 'end';
+    if (!state.saved) {
+      state.saved = true;
+      runs.push({ name: state.name, picks: state.picks.slice(0, CHOICE_SCENES.length), items: state.items.slice() });
+      runs = runs.slice(-8);
+      saveRuns();
+    }
+    render();
+  }
+
+  function start() {
+    var input = document.getElementById('player');
+    var nm = input ? input.value.replace(/[{}]/g, '').trim().slice(0, 8) : '';
+    state = { stage: 'prologue', i: 0, picks: [], items: [], name: nm || (runs.length + 1) + '番目', saved: false, fresh: {} };
+    render();
+  }
+
+  /* 表示の途中でタップすると、すぐ最後まで出す (ここは document の処理より先に走る) */
+  app.addEventListener('click', function () { if (typing) typing.finish(); });
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-action]') : null;
+    if (!el || !stage.contains(el)) return;
+    var a = el.getAttribute('data-action');
+    if (a === 'pick' || a === 'toggle' || a === 'confirm') native('haptic', 1);
+    if (a === 'start') start();
+    else if (a === 'next-prologue') { state.i = 0; state.stage = 'scene'; render(); }
+    else if (a === 'pick') {
+      var sc = SCENES[state.i];
+      state.picks[sc.k] = parseInt(el.getAttribute('data-idx'), 10);
+      grant(sc.key + ':' + state.picks[sc.k]);
+      state.stage = 'result'; render();
+    }
+    else if (a === 'toggle') {
+      var id = el.getAttribute('data-id');
+      var at = state.items.indexOf(id);
+      if (at >= 0) { state.items.splice(at, 1); syncPack(); }
+      else if (totalW(state.items) + itemById(id).w > CAP) syncPack(true);
+      else { state.items.push(id); syncPack(); }
+    }
+    else if (a === 'confirm') {
+      if (state.items.length >= 1) {
+        state.items.forEach(function (id) { grant('i:' + id); });
+        state.stage = 'result'; render();
+      }
+    }
+    else if (a === 'next') advance();
+    else if (a === 'finish') finishRun();
+    else if (a === 'fx') {
+      fxOn = !fxOn;
+      try { localStorage.setItem(FXKEY, fxOn ? 'on' : 'off'); } catch (e3) {}
+      if (fxOn) playFx('aftershock'); else stopFx();
+      el.innerHTML = R(fxLabel());
+    }
+    else if (a === 'remind') { native('remind171', remindState !== 'on'); }
+    else if (a === 'copy') {
+      var txt = shareText();
+      if (native('share', txt)) return;
+      var after = function (ok) {
+        if (ok) { el.innerHTML = R('コピーした！'); return; }
+        var ta = document.getElementById('shareTa');
+        if (ta) { ta.hidden = false; ta.value = txt; try { ta.focus(); ta.select(); } catch (e2) {} }
+        el.innerHTML = R('下{した}の文{ぶん}をコピーしてね');
+      };
+      try { navigator.clipboard.writeText(txt).then(function () { after(true); }, function () { after(false); }); }
+      catch (err) { after(false); }
+    }
+    else if (a === 'again') { state = { stage: 'title', i: 0, picks: [], items: [], name: '', saved: false, fresh: {} }; render(); }
+    else if (a === 'compare') { state.stage = 'compare'; render(); }
+    else if (a === 'cards') { state.stage = 'cards'; render(); }
+    else if (a === 'back') { state = { stage: 'title', i: 0, picks: [], items: [], name: '', saved: false, fresh: {} }; render(); }
+    else if (a === 'clear') { runs = []; saveRuns(); owned = {}; saveCards(); ownedEnd = {}; saveEnds(); state = { stage: 'title', i: 0, picks: [], items: [], name: '', saved: false, fresh: {} }; render(); }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target && e.target.id === 'player') { e.preventDefault(); start(); }
+  });
+
+  render(true);
+})();
+</script>
+
+</body></html>
